@@ -111,3 +111,10 @@ def test_extra_field_raises(tmp_path):
 
     with pytest.raises(pl.exceptions.PolarsError):
         read_csv(path)
+
+
+def test_header_case_and_spaces_cannot_hide_duplicate_columns(tmp_path):
+    path = write_csv(tmp_path, "deal_id; Interest_Rate ;INTEREST_RATE\n1;0.075;0.99\n")
+
+    with pytest.raises(ValueError, match="повторяются имена колонок"):
+        read_csv(path)

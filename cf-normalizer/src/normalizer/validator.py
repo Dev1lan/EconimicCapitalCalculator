@@ -3,16 +3,18 @@
 Ошибки одной сделки не должны останавливать обработку остального файла.
 """
 
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal, InvalidOperation
 import math
 import re
 
 
-_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
-_RU_DATE = re.compile(r"\d{2}\.\d{2}\.\d{4}\Z")
+_YEAR_FIRST_DATE = re.compile(r"([0-9]{4})([-/])([0-9]{1,2})\2([0-9]{1,2})\Z")
+_LOCAL_DATE = re.compile(r"([0-9]{1,2})([./])([0-9]{1,2})\2([0-9]{4})\Z")
 _INTEGER = re.compile(r"[+-]?\d+\Z")
-_PERIOD = re.compile(r"([1-9]\d*)([MD])\Z")
+_PERIOD = re.compile(r"([1-9][0-9]*)\s*([MD])\Z")
+_GROUPED_NUMBER = re.compile(r"[+-]?\d{1,3}(?:[ \xa0\u202f]\d{3})+(?:[.,]\d+)?(?:[eE][+-]?\d+)?\Z")
+_GROUPING_SPACES = str.maketrans("", "", " \xa0\u202f")
 _MIN_DATE = date(1900, 1, 1)
 _MAX_DATE = date(2200, 1, 1)
 
@@ -40,10 +42,18 @@ def parse_date(value: str, *, optional: bool = False) -> str | None:
             return None
         raise RowError("INVALID_DATE")
     try:
-        if _ISO_DATE.fullmatch(value):
-            parsed = date.fromisoformat(value)
-        elif _RU_DATE.fullmatch(value):
-            parsed = datetime.strptime(value, "%d.%m.%Y").date()
+        if match := _YEAR_FIRST_DATE.fullmatch(value):
+            year, _, month, day = match.groups()
+            parsed = date(int(year), int(month), int(day))
+        elif match := _LOCAL_DATE.fullmatch(value):
+            first, separator, second, year = match.groups()
+            day, month = int(first), int(second)
+            if separator == "/":
+                if day <= 12 < month:
+                    day, month = month, day
+                elif day <= 12 and month <= 12 and day != month:
+                    raise ValueError("ambiguous date")
+            parsed = date(int(year), month, day)
         else:
             raise ValueError("unexpected date format")
     except ValueError as exc:
@@ -53,13 +63,22 @@ def parse_date(value: str, *, optional: bool = False) -> str | None:
     return parsed.isoformat()
 
 
-def parse_number(value: str, *, optional: bool = False) -> Decimal | None:
+def parse_number(value: str, *, optional: bool = False, allow_percent: bool = False) -> Decimal | None:
+    value = value.strip().replace("−", "-")
     if not value:
         if optional:
             return None
         raise RowError("INVALID_NUMBER")
+    percent = allow_percent and value.endswith("%")
+    if percent:
+        value = value[:-1].rstrip()
+    if _GROUPED_NUMBER.fullmatch(value):
+        value = value.translate(_GROUPING_SPACES)
     try:
-        number = Decimal(value)
+        number = Decimal(value.replace(",", "."))
+        if percent and number.is_finite():
+            sign, digits, exponent = number.as_tuple()
+            number = Decimal((sign, digits, exponent - 2))
         as_float = float(number)
     except (InvalidOperation, ValueError, OverflowError) as exc:
         raise RowError("INVALID_NUMBER") from exc
@@ -77,12 +96,13 @@ def as_text(value: Decimal | None) -> str | None:
 def parse_period(value: str) -> str | None:
     if not value:
         return None
-    if value == "ENDDATE":
-        return value
+    value = " ".join(value.upper().split())
+    if value in {"ENDDATE", "END DATE"}:
+        return "ENDDATE"
     match = _PERIOD.fullmatch(value)
     if not match or len(match.group(1)) > 10 or int(match.group(1)) > 2**31 - 1:
         raise RowError("INVALID_RULE")
-    return value
+    return "".join(match.groups())
 
 
 def parse_day(value: str, *, repricing: bool = False) -> str | None:
@@ -102,17 +122,17 @@ def parse_dates(value: str) -> str | None:
     return " ".join(sorted(dates))
 
 
-def parse_pairs(value: str, *, nonnegative: bool) -> str | None:
+def parse_pairs(value: str, *, nonnegative: bool, allow_percent: bool = False) -> str | None:
     if not value:
         return None
     result: list[tuple[str, str]] = []
     try:
         for item in value.split():
-            if item.count(",") != 1:
+            raw_date, separator, raw_number = item.partition(",")
+            if not separator or not raw_number:
                 raise RowError("INVALID_SCHEDULE")
-            raw_date, raw_number = item.split(",")
             parsed_date = parse_date(raw_date)
-            parsed_number = parse_number(raw_number)
+            parsed_number = parse_number(raw_number, allow_percent=allow_percent)
             if nonnegative and parsed_number < 0:
                 raise RowError("INVALID_SCHEDULE")
             result.append((parsed_date, as_text(parsed_number)))

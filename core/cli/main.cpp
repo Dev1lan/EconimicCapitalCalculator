@@ -6,6 +6,7 @@
 #include <cstring>
 #include <filesystem>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <memory>
 #include <optional>
@@ -28,12 +29,15 @@ namespace {
 
 constexpr size_t kBatchSize = 100000;
 constexpr size_t kFormatBlock = 65536;  // строк cashflows.csv на поток за один проход
-constexpr size_t kMaxRowLength = 160;
+constexpr size_t kReservedBytesPerRow = 160;
+constexpr size_t kFixedDoubleLength = std::numeric_limits<double>::max_exponent10 + 13;
+constexpr size_t kMaxRowLength = 48 + 3 * (kFixedDoubleLength + 1);
 
 struct Arguments {
     std::string input;
     std::string output_dir;
     std::string fixings;
+    std::string fallback_fixings;
     int threads = 0;
     std::optional<Policy::Mode> mode;
     bool write_flows = true;
@@ -50,6 +54,7 @@ void print_usage() {
     std::cout <<
         "Использование: cfcore --input deals.csv --output-dir out [опции]\n"
         "  --fixings FILE    история индикатора (date,value)\n"
+        "  --fallback-fixings FILE  история для сделок без значения индикатора\n"
         "  --threads N       число потоков, по умолчанию все ядра\n"
         "  --excel-etalon    правила листа \"1 сделка\"\n"
         "  --policy NAME     base, legacy-excel или contractual-v2\n"
@@ -86,6 +91,7 @@ Arguments parse_arguments(std::span<const std::string> argv) {
         if (name == "--input") args.input = value();
         else if (name == "--output-dir") args.output_dir = value();
         else if (name == "--fixings") args.fixings = value();
+        else if (name == "--fallback-fixings") args.fallback_fixings = value();
         else if (name == "--threads") args.threads = std::stoi(value());
         else if (name == "--excel-etalon") set_mode(Policy::Mode::LegacyExcel);
         else if (name == "--policy") {
@@ -124,6 +130,9 @@ Arguments parse_arguments(std::span<const std::string> argv) {
     }
     if (args.input.empty() || args.output_dir.empty()) {
         throw std::runtime_error("нужны --input и --output-dir");
+    }
+    if (!args.fixings.empty() && !args.fallback_fixings.empty()) {
+        throw std::runtime_error("--fixings и --fallback-fixings несовместимы");
     }
     if ((!args.risk_buckets && !args.risk_coupons.empty()) ||
         (args.risk_buckets && args.details_only)) {
@@ -178,7 +187,7 @@ File open_output(const std::filesystem::path& path) {
 }
 
 char* append_fixed(char* out, double value) {
-    return std::to_chars(out, out + 64, value, std::chars_format::fixed, 10).ptr;
+    return std::to_chars(out, out + kFixedDoubleLength, value, std::chars_format::fixed, 10).ptr;
 }
 
 char* append_digits(char* out, int value, int width) {
@@ -215,7 +224,7 @@ void append_flow(std::string& text, const CashFlow& flow, bool round_output) {
 void write_flows(FILE* file, std::span<const CashFlow> flows, int threads, bool round_output) {
     std::vector<std::string> parts(threads);
     for (std::string& part : parts) {
-        part.reserve(kFormatBlock * kMaxRowLength);
+        part.reserve(kFormatBlock * kReservedBytesPerRow);
     }
     while (!flows.empty()) {
         std::vector<std::thread> workers;
@@ -405,6 +414,9 @@ int run_cli(std::span<const std::string> argv) {
         if (!args.fixings.empty()) {
             arena.indicator_fixings = read_fixings(args.fixings);
             arena.external_fixings = true;
+        } else if (!args.fallback_fixings.empty()) {
+            arena.indicator_fixings = read_fixings(args.fallback_fixings);
+            arena.fallback_fixings = true;
         }
 
         CsvDealReader reader(args.input);
@@ -547,6 +559,11 @@ int run_cli(std::span<const std::string> argv) {
                      policy.first_period_from_prev_pay ? "true" : "false",
                      policy.include_payment_on_report ? "true" : "false",
                      policy.float_rate_is_spread ? "true" : "false");
+        const auto& fixings_path = arena.fallback_fixings ? args.fallback_fixings : args.fixings;
+        if (!fixings_path.empty()) {
+            std::fprintf(manifest.get(), ",\n  \"fixings\": {\"mode\": \"%s\", \"path\": %s}",
+                         arena.fallback_fixings ? "fallback" : "explicit", json_string(fixings_path).c_str());
+        }
 
         if (args.risk_buckets) {
             std::fprintf(manifest.get(), ",\n  \"risk_buckets\": {\"method\": \"8mr\", \"complete\": %s, "

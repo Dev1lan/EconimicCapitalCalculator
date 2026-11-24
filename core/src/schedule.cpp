@@ -55,7 +55,9 @@ ErrorCode rule_dates(const PaymentRule& rule, Date cutoff, Date end,
     } else {
         step = -1;
     }
-    for (int j = step + 1;; ++j) {
+    // Не вычисляем шаги за месяцем или днём окончания, даже для очень большого периода.
+    const int last_step = first_guess_step(rule, end);
+    for (int j = step + 1; j <= last_step; ++j) {
         const Date date = rule_date(rule, j);
         if (date >= end) {
             return ErrorCode::Ok;
@@ -67,6 +69,7 @@ ErrorCode rule_dates(const PaymentRule& rule, Date cutoff, Date end,
             dates.push_back(date);
         }
     }
+    return ErrorCode::Ok;
 }
 
 struct DateSet {
@@ -297,6 +300,16 @@ ErrorCode build_events(const Deal& deal, const DealArena& arena, const Policy& p
                : interest_dates(deal, arena, cutoff, interest);
     if (code != ErrorCode::Ok) {
         return code;
+    }
+    if (deal.amortization == AmortizationType::ANN && deal.interest_schedule.length) {
+        const auto listed = std::span(arena.interest_dates)
+                                .subspan(deal.interest_schedule.offset, deal.interest_schedule.length);
+        const auto first_future = std::upper_bound(listed.begin(), listed.end(), cutoff);
+        if (!std::equal(first_future, listed.end(), interest.dates.begin(), interest.dates.end()) ||
+            (first_future != listed.begin() &&
+             (!interest.has_previous || *(first_future - 1) != interest.previous))) {
+            return ErrorCode::InvalidSchedule;
+        }
     }
     for (const Date date : interest.dates) {
         events.push_back({date, EventType::InterestPayment, std::nullopt});

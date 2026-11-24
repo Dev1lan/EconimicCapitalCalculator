@@ -60,6 +60,7 @@ struct DealArena {
     std::vector<ResetItem> reset_items;
     std::vector<RateFixing> indicator_fixings;  // по возрастанию даты
     bool external_fixings = false;
+    bool fallback_fixings = false;  // история применяется только без ставки в сделке
 };
 
 // Внутренняя модель сделки. Не зависит от названий колонок CSV и Parquet:

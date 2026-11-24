@@ -1,6 +1,7 @@
 #include "cfcore/csv_io.hpp"
 
 #include <algorithm>
+#include <cerrno>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -62,8 +63,10 @@ std::filesystem::path path_from_utf8(const std::string& text) {
 
 double require_double(const std::string& text) {
     char* end = nullptr;
+    errno = 0;
     const double value = std::strtod(text.c_str(), &end);
-    if (text.empty() || *end != '\0') {
+    if (end == text.c_str() || end != text.c_str() + text.size() ||
+        (errno == ERANGE && value == 0.0)) {
         throw RowError{};
     }
     return value;
@@ -71,11 +74,20 @@ double require_double(const std::string& text) {
 
 int64_t require_int(const std::string& text) {
     char* end = nullptr;
+    errno = 0;
     const long long value = std::strtoll(text.c_str(), &end, 10);
-    if (text.empty() || *end != '\0') {
+    if (end == text.c_str() || end != text.c_str() + text.size() || errno == ERANGE) {
         throw RowError{};
     }
     return value;
+}
+
+int32_t require_int32(const std::string& text) {
+    const int64_t value = require_int(text);
+    if (value < std::numeric_limits<int32_t>::min() || value > std::numeric_limits<int32_t>::max()) {
+        throw RowError{};
+    }
+    return static_cast<int32_t>(value);
 }
 
 std::optional<double> optional_double(const std::string& text) {
@@ -98,7 +110,7 @@ PaymentRule parse_rule(const std::string& start, const std::string& period, cons
         return rule;
     }
     rule.start = start.empty() ? default_start : require_date(start);
-    rule.day = day.empty() ? 0 : static_cast<int32_t>(require_int(day));
+    rule.day = day.empty() ? 0 : require_int32(day);
     if (period == "ENDDATE") {
         rule.kind = PaymentRule::Kind::EndDate;
         return rule;
@@ -108,7 +120,7 @@ PaymentRule parse_rule(const std::string& start, const std::string& period, cons
         throw RowError{};
     }
     rule.kind = unit == 'M' ? PaymentRule::Kind::Months : PaymentRule::Kind::Days;
-    rule.period = static_cast<int32_t>(require_int(period.substr(0, period.size() - 1)));
+    rule.period = require_int32(period.substr(0, period.size() - 1));
     return rule;
 }
 
@@ -261,7 +273,7 @@ bool CsvDealReader::next_batch(size_t max_deals, std::vector<Deal>& deals, DealA
                 continue;
             }
             deal.instrument_id = require_int(cell("deal_id"));
-            deal.portfolio_key = static_cast<int32_t>(require_int(cell("portfolio_key")));
+            deal.portfolio_key = require_int32(cell("portfolio_key"));
             deal.side = parse_side(cell("side"));
             deal.outstanding_principal = require_double(cell("current_principal_amt"));
             deal.report_date = require_date(cell("report_dttm"));
@@ -323,7 +335,9 @@ std::vector<RateFixing> read_fixings(const std::string& path) {
     }
     std::vector<RateFixing> fixings;
     std::string line;
-    read_line(file, line);
+    if (!read_line(file, line) || (line != "date,value" && line != "\xef\xbb\xbf" "date,value")) {
+        throw std::runtime_error("ожидается заголовок date,value: " + path);
+    }
     while (read_line(file, line)) {
         const auto parts = split(line, ',');
         try {
@@ -335,14 +349,13 @@ std::vector<RateFixing> read_fixings(const std::string& path) {
             if (!std::isfinite(value)) {
                 throw RowError{};
             }
+            if (!fixings.empty() && date <= fixings.back().date) {
+                throw std::runtime_error("даты истории ставки должны строго возрастать: " + line);
+            }
             fixings.push_back({date, value});
         } catch (const RowError&) {
             throw std::runtime_error("неверная строка истории ставки: " + line);
         }
-    }
-    if (!std::is_sorted(fixings.begin(), fixings.end(),
-                        [](const RateFixing& a, const RateFixing& b) { return a.date < b.date; })) {
-        throw std::runtime_error("история ставки не отсортирована: " + path);
     }
     return fixings;
 }

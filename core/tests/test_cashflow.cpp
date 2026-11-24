@@ -160,6 +160,29 @@ TEST(Simple, RejectsPrincipalPaymentAfterMaturity) {
     EXPECT_TRUE(flows.empty());
 }
 
+TEST(Simple, LargePeriodEndsAtMaturityWithoutWrapping) {
+    Deal deal = base_deal(AmortizationType::SIMPLE);
+    for (const auto kind : {PaymentRule::Kind::Days, PaymentRule::Kind::Months}) {
+        deal.interest_rule = {kind, std::numeric_limits<int32_t>::max(), deal.start_date, 0};
+        const auto interest = only(flows_of(deal), FlowType::Interest);
+        ASSERT_EQ(interest.size(), 1u);
+        EXPECT_EQ(interest.front().date, deal.maturity_date);
+    }
+}
+
+TEST(Annuity, AllowsListedInterestDatesOnlyWhenTheyMatchTheJointSchedule) {
+    Deal deal = base_deal(AmortizationType::ANN);
+    DealArena arena;
+    arena.interest_dates = {from_ymd(2022, 8, 31), from_ymd(2022, 9, 30),
+                            from_ymd(2022, 10, 31), from_ymd(2022, 11, 30), deal.maturity_date};
+    deal.interest_schedule = {0, static_cast<uint32_t>(arena.interest_dates.size())};
+    EXPECT_FALSE(flows_of(deal, arena).empty());
+
+    arena.interest_dates[1] -= 1;
+    std::vector<CashFlow> flows;
+    EXPECT_EQ(generate_cashflows(deal, arena, Policy{}, flows), ErrorCode::InvalidSchedule);
+}
+
 TEST(Simple, RejectsScheduleLargerThanBalance) {
     Deal deal = base_deal(AmortizationType::SIMPLE);
     deal.principal_rule = PaymentRule{};

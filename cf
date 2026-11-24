@@ -1,3 +1,7 @@
 #!/usr/bin/env bash
-# Расчёт файла сделок: ./cf file путь.csv
-exec "${PYTHON:-python3}" "$(dirname "$0")/tools/cf.py" "$@"
+cf_root="$(dirname "$0")"
+cf_python="${PYTHON:-}"
+if [[ -z "$cf_python" && -x "$cf_root/.venv/bin/python" ]]; then
+    cf_python="$cf_root/.venv/bin/python"
+fi
+exec "${cf_python:-python3}" "$cf_root/tools/cf.py" "$@"

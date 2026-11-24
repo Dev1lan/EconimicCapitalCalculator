@@ -133,6 +133,34 @@ def _amounts(flows, kind):
     return [float(row["amount"]) for row in flows if row["cash_flow_type"] == kind]
 
 
+def test_fallback_history_preserves_explicit_rates_and_rejects_other_indices(tmp_path, cfcore):
+    source = tmp_path / "portfolio.csv"
+    floating = BANK_DEAL | {"rate_type_cd": "FLOAT", "interest_rate": "0.05", "base_indicator": "CBKEY1M"}
+    _bank_csv(source,
+              floating,
+              floating | {"deal_id": 106, "base_indicator": "OTHER", "base_indicator_rate": "0.06"},
+              floating | {"deal_id": 107, "base_indicator": "OTHER"},
+              floating | {"deal_id": 108, "report_dttm": "2022-09-02"},
+              floating | {"deal_id": 109, "base_indicator": ""})
+    fixings = tmp_path / "key_rate.csv"
+    fixings.write_text("date,value\n2022-08-01,0.08\n2022-08-31,0.08\n", encoding="utf-8")
+    output = tmp_path / "out"
+
+    assert _run_deals(cfcore, source, output, "--fallback-fixings", str(fixings)) == 0
+    assert _read_csv(output / "quarantine.csv") == [
+        {"deal_id": "107", "reason_code": "UNSUPPORTED_BASE_INDICATOR"},
+        {"deal_id": "109", "reason_code": "MISSING_BASE_INDICATOR"},
+    ]
+    assert _read_csv(output / "core/errors.csv") == [
+        {"instrument_id": "108", "error_code": "MISSING_RATE"},
+    ]
+    interest_rates = {(row["instrument_id"], float(row["rate_used"]))
+                      for row in _read_csv(output / "core/cashflows.csv") if row["cash_flow_type"] == "INTEREST"}
+    assert interest_rates == {("105", 0.13), ("106", 0.11)}
+    manifest = json.loads((output / "core/run_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["fixings"] == {"mode": "fallback", "path": str(fixings.resolve())}
+
+
 @pytest.mark.parametrize("example", ["simple-fixed", "rgm-fixed", "ann-fixed", "ann-float", "simple-irregular"])
 def test_manual_examples(tmp_path, cfcore, example):
     out = tmp_path / "Ручная сделка"

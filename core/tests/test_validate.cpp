@@ -48,6 +48,32 @@ TEST(Validate, RejectsMaturityNotAfterReport) {
     EXPECT_EQ(validate(deal, {}), ErrorCode::InvalidDate);
 }
 
+TEST(Validate, RejectsStartAfterMaturityAndInterestDatesAfterMaturity) {
+    Deal deal = base_deal(AmortizationType::RGM);
+    deal.start_date = deal.maturity_date + 1;
+    EXPECT_EQ(validate(deal, {}), ErrorCode::InvalidDate);
+
+    deal = base_deal(AmortizationType::RGM);
+    deal.interest_schedule = {0, 1};
+    DealArena arena;
+    arena.interest_dates = {deal.maturity_date + 1};
+    EXPECT_EQ(validate(deal, arena), ErrorCode::InvalidSchedule);
+}
+
+TEST(Validate, RejectsSchedulesThatWouldBeIgnored) {
+    DealArena arena;
+    Deal deal = base_deal(AmortizationType::RGM);
+    arena.principal_items = {{deal.maturity_date, deal.outstanding_principal}};
+    deal.principal_schedule = {0, 1};
+    EXPECT_EQ(validate(deal, arena), ErrorCode::InvalidSchedule);
+
+    deal = base_deal(AmortizationType::ANN);
+    deal.interest_rule.day = to_ymd(deal.start_date).day;
+    EXPECT_EQ(validate(deal, arena), ErrorCode::Ok);
+    deal.interest_rule.day = 15;
+    EXPECT_EQ(validate(deal, arena), ErrorCode::InvalidSchedule);
+}
+
 TEST(Validate, RejectsDatesOutsideCorridor) {
     Deal deal = base_deal(AmortizationType::RGM);
     deal.maturity_date = 2147483647;

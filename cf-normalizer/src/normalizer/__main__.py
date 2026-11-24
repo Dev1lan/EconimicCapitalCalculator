@@ -8,9 +8,12 @@ import sys
 
 import polars as pl
 
+from normalizer.assumptions import read_assumptions
+
 from normalizer.manual import read_manual_deal_with_policy
 from normalizer.processor import normalize_deals
 from normalizer.reader import read_csv
+from normalizer.reference import complete_from_reference
 from normalizer.writer import write_csv, write_parquet, write_quarantine
 
 
@@ -24,7 +27,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-dir", type=Path, required=True, help="папка результатов")
     parser.add_argument("--format", choices=("csv", "parquet", "both"), default="both")
     parser.add_argument("--cfcore", type=Path, help="путь к собранному C++-исполняемому файлу cfcore")
-    parser.add_argument("--fixings", type=Path, help="история индикатора в формате date,value")
+    parser.add_argument("--deal-base", type=Path, help="Excel с допущениями или CSV базы сделок")
+    parser.add_argument("--strict-deal-match", action="store_true", help=argparse.SUPPRESS)
+    fixings = parser.add_mutually_exclusive_group()
+    fixings.add_argument("--fixings", type=Path, help="история индикатора в формате date,value")
+    fixings.add_argument("--fallback-fixings", type=Path, help="история CBKEY1M для сделок без значения индекса")
     parser.add_argument("--threads", type=int, help="число потоков для cfcore")
     parser.add_argument("--events", action="store_true", help="вывести events.csv с пересмотрами ставки")
     parser.add_argument("--trace-deal", type=int, help="вывести deal_trace.csv по instrument_id")
@@ -54,6 +61,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.manual and args.cfcore is None:
         parser.error("--manual требует --cfcore")
+    if args.deal_base and args.manual:
+        parser.error("--deal-base используется с банковским CSV")
     if args.cfcore is None and (args.events or args.trace_deal is not None or args.no_flows or args.excel_etalon
                                or args.risk_buckets or args.risk_coupons
                                or any(value is not None for _, value in prepayment_options)):
@@ -65,11 +74,26 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--threads должно быть положительным числом")
     if args.fixings is not None and not args.fixings.is_file():
         parser.error(f"файл истории ставки не найден: {args.fixings}")
+    if args.fallback_fixings is not None:
+        if args.cfcore is None:
+            parser.error("--fallback-fixings требует --cfcore")
+        if not args.fallback_fixings.is_file():
+            parser.error(f"файл истории ставки не найден: {args.fallback_fixings}")
     if args.cfcore is not None and not args.cfcore.is_file():
         parser.error(f"исполняемый файл cfcore не найден: {args.cfcore}")
 
     try:
         source, manual_policy = read_manual_deal_with_policy(args.input) if args.manual else (read_csv(args.input), None)
+        field_sources = None
+        if args.deal_base is not None:
+            reference_path = args.deal_base.resolve()
+            if reference_path.suffix.lower() == ".xlsx":
+                reference, locations = read_assumptions(reference_path)
+            else:
+                reference, locations = read_csv(reference_path), None
+            source, field_sources = complete_from_reference(
+                source, reference, reference_path, strict_match=args.strict_deal_match, locations=locations
+            )
         cli_policy = "legacy-excel" if args.excel_etalon else args.policy
         if manual_policy is not None and manual_policy not in POLICIES:
             raise ValueError(f"Неизвестная расчётная политика: {manual_policy}")
@@ -77,7 +101,8 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("Политики в JSON и CLI должны совпадать")
         policy = cli_policy or manual_policy
         result = normalize_deals(source, use_external_fixings=args.fixings is not None,
-                                 contractual_v2=policy == "contractual-v2")
+                                 contractual_v2=policy == "contractual-v2",
+                                 use_default_key_rate=args.fallback_fixings is not None)
         output_dir = args.output_dir
         output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -89,6 +114,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Parquet: {path}")
 
         quarantine_path = write_quarantine(result.quarantine, output_dir / "quarantine.csv")
+        if field_sources is not None:
+            field_sources_path = output_dir / "field_sources.csv"
+            field_sources.write_csv(field_sources_path)
+            print(f"Поля из базы: {field_sources.height}. Источники: {field_sources_path}")
         print(f"Карантин: {quarantine_path}")
         print(f"Обработано: {source.height}; принято: {result.deals.height}; отклонено: {result.quarantine.height}")
 
@@ -113,6 +142,8 @@ def main(argv: list[str] | None = None) -> int:
             ]
             if args.fixings is not None:
                 command.extend(["--fixings", str(args.fixings.resolve())])
+            if args.fallback_fixings is not None:
+                command.extend(["--fallback-fixings", str(args.fallback_fixings.resolve())])
             if args.threads is not None:
                 command.extend(["--threads", str(args.threads)])
             if args.events or args.manual:

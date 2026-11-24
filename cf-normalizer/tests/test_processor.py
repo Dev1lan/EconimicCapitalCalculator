@@ -86,6 +86,13 @@ def test_mappings_dates_and_zero():
     assert result_of().deals["accrued_interest"][0] is None
 
 
+@pytest.mark.parametrize("day_count", ["ACT_365", "ACT_ACT_ISDA"])
+def test_accepts_canonical_day_count_codes(day_count):
+    result = result_of(day_convention_cd=day_count)
+    assert result.quarantine.is_empty()
+    assert result.deals["day_convention_cd"][0] == day_count
+
+
 def test_portfolio_key_first_accepted_occurrence():
     frame = deals(
         {"deal_id": "1", "product": "mortgage", "behavior_model_cd": "A"},
@@ -97,6 +104,19 @@ def test_portfolio_key_first_accepted_occurrence():
     result = normalize_deals(frame)
     assert result.deals["portfolio_key"].to_list() == ["0", "1", "0", "2"]
     assert result.portfolio_keys == {("mortgage", "A"): 0, ("deposits", "B"): 1, ("", ""): 2}
+
+
+def test_import_keeps_explicit_side_and_key_and_reserves_that_key():
+    result = normalize_deals(deals(
+        {"deal_id": "1", "side": None, "portfolio_key": None},
+        {"deal_id": "2", "side": "LIABILITY", "portfolio_key": "0"},
+        {"deal_id": "3", "side": "ASSET", "portfolio_key": "7", "current_principal_amt": "-100"},
+        {"deal_id": "4", "side": "ASSET", "portfolio_key": str(2**31)},
+    ))
+    assert result.deals.select("deal_id", "side", "portfolio_key").rows() == [
+        ("1", "ASSET", "1"), ("2", "LIABILITY", "0"),
+    ]
+    assert result.quarantine.rows() == [("3", "INVALID_SIDE"), ("4", "INVALID_PORTFOLIO_KEY")]
 
 
 def test_float_external_fixings_optional():
@@ -166,10 +186,13 @@ def test_empty_input_preserves_output_schema():
         ({"report_dttm": "29.02.2023"}, "INVALID_DATE"),
         ({"report_dttm": "31.08.2201"}, "INVALID_DATE"),
         ({"maturity_dttm": "2022-08-31"}, "INVALID_DATE"),
+        ({"deal_dttm": "2050-06-16"}, "INVALID_DATE"),
         ({"current_principal_amt": "0"}, "INVALID_NUMBER"),
         ({"current_principal_amt": "NaN"}, "INVALID_NUMBER"),
         ({"current_principal_amt": "1e309"}, "INVALID_NUMBER"),
-        ({"interest_rate": "0,075"}, "INVALID_NUMBER"),
+        ({"interest_rate": "0,07,5"}, "INVALID_NUMBER"),
+        ({"current_principal_amt": "1 00,00"}, "INVALID_NUMBER"),
+        ({"current_principal_amt": "100%"}, "INVALID_NUMBER"),
         ({"interest_rate": "-0.01"}, "INVALID_NUMBER"),
         ({"floor_limit_interest_rate": "0.10", "cap_limit_interest_rate": "0.05"}, "INVALID_NUMBER"),
         ({"interest_payment_rule_period_cd": "0M"}, "INVALID_RULE"),
@@ -177,6 +200,7 @@ def test_empty_input_preserves_output_schema():
         ({"interest_payment_rule_period_cd": "9" * 5000 + "M"}, "INVALID_RULE"),
         ({"repricing_rule_day_num": "32"}, "INVALID_RULE"),
         ({"interest_payment": "2022-13-01"}, "INVALID_SCHEDULE"),
+        ({"interest_payment": "2050-06-16"}, "INVALID_SCHEDULE"),
         ({"principal_payment": "2022-09-01,-1"}, "INVALID_SCHEDULE"),
         ({"principal_payment": "2022-09-01,foo"}, "INVALID_SCHEDULE"),
         ({"principal_payment": "2022-09-01"}, "INVALID_SCHEDULE"),

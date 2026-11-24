@@ -202,7 +202,8 @@ class Cli(unittest.TestCase):
         self.assertEqual({(r["portfolio_key"], float(r["prepayment_cf"])) for r in
                           rows(out / "behavioral_buckets.csv") if r["bucket"] == "1"},
                          {("0", 2000.0), ("7", 4000.0)})
-        for args in ([], *[["--bvdpk", bad] for bad in ("NaN", "Inf", "-0.01", "1.01", "0.02junk")]):
+        invalid_rates = ("NaN", "Inf", "-0.01", "1.01", "0.02junk", "+0.02", " 0.02", "0x1p-2", "1e-999")
+        for args in ([], *[["--bvdpk", bad] for bad in invalid_rates]):
             run = subprocess.run([BINARY, "--input", str(path), "--output-dir", str(self.folder / "bad"),
                                   *options, *args], capture_output=True, check=False)
             self.assertEqual(run.returncode, 2)

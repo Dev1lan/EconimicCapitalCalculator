@@ -1,12 +1,15 @@
 #pragma once
 
+#include <cerrno>
 #include <charconv>
 #include <cmath>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 namespace model_input {
@@ -14,9 +17,24 @@ namespace model_input {
 template<class T>
 T number(std::string_view text, const char* field) {
     T value{};
-    const auto end = text.data() + text.size();
-    const auto result = std::from_chars(text.data(), end, value);
-    if (result.ec != std::errc{} || result.ptr != end || !std::isfinite(value)) {
+    bool valid;
+    if constexpr (std::is_same_v<T, double>) {
+        // Floating-point from_chars requires macOS 26 with Apple's libc++.
+        // The CLI runs in the default C locale.
+        const std::string buffer(text);
+        char* end = nullptr;
+        errno = 0;
+        value = std::strtod(buffer.c_str(), &end);
+        valid = end != buffer.c_str() && end == buffer.c_str() + buffer.size() &&
+                (errno != ERANGE || value != 0.0) &&
+                !text.starts_with('+') &&
+                text.find_first_not_of("0123456789.eE+-") == std::string_view::npos;
+    } else {
+        const auto end = text.data() + text.size();
+        const auto result = std::from_chars(text.data(), end, value);
+        valid = result.ec == std::errc{} && result.ptr == end;
+    }
+    if (!valid || !std::isfinite(value)) {
         throw std::runtime_error(std::string("invalid ") + field + ": " + std::string(text));
     }
     return value;

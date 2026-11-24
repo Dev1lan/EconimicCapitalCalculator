@@ -40,11 +40,13 @@ def _check_deals(deals: pl.DataFrame) -> None:
             raise ValueError(f"Обязательное поле {name} содержит пустые значения")
 
 
-def _write_table_csv(data: pl.DataFrame, path: str | Path, *, delimiter: str) -> Path:
+def _write_table_csv(
+    data: pl.DataFrame, path: str | Path, *, delimiter: str, quoting: int = csv.QUOTE_NONE
+) -> Path:
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.writer(stream, delimiter=delimiter, quoting=csv.QUOTE_NONE, lineterminator="\n")
+        writer = csv.writer(stream, delimiter=delimiter, quoting=quoting, lineterminator="\n")
         writer.writerow(data.columns)
         writer.writerows(data.iter_rows())
     return target
@@ -60,7 +62,7 @@ def write_quarantine(quarantine: pl.DataFrame, path: str | Path) -> Path:
     """Создать файл отклонённых сделок: deal_id,reason_code."""
     if quarantine.columns != ["deal_id", "reason_code"]:
         raise ValueError("Ожидаются колонки deal_id, reason_code")
-    return _write_table_csv(quarantine, path, delimiter=",")
+    return _write_table_csv(quarantine, path, delimiter=",", quoting=csv.QUOTE_MINIMAL)
 
 
 def parquet_schema(columns=OUTPUT_COLUMNS) -> pa.Schema:

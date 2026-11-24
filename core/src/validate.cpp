@@ -67,13 +67,16 @@ ErrorCode check_lists(const Deal& deal, const DealArena& arena) {
         !span_in_arena(deal.final_rate_schedule, arena.reset_items)) {
         return ErrorCode::InvalidSchedule;
     }
+    if (deal.principal_schedule.length && deal.amortization != AmortizationType::SIMPLE) {
+        return ErrorCode::InvalidSchedule;
+    }
     Date previous = kMinDate;
     for (const Date date : std::span(arena.interest_dates)
                                .subspan(deal.interest_schedule.offset, deal.interest_schedule.length)) {
         if (!date_in_range(date)) {
             return ErrorCode::InvalidDate;
         }
-        if (date < previous) {
+        if (date < previous || date > deal.maturity_date) {
             return ErrorCode::InvalidSchedule;
         }
         previous = date;
@@ -113,7 +116,8 @@ ErrorCode validate(const Deal& deal, const DealArena& arena) {
         return code;
     }
     if (!date_in_range(deal.report_date) || !date_in_range(deal.start_date) ||
-        !date_in_range(deal.maturity_date) || deal.maturity_date <= deal.report_date) {
+        !date_in_range(deal.maturity_date) || deal.maturity_date <= deal.report_date ||
+        deal.start_date > deal.maturity_date) {
         return ErrorCode::InvalidDate;
     }
     for (const PaymentRule* rule : {&deal.interest_rule, &deal.principal_rule}) {
@@ -133,6 +137,22 @@ ErrorCode validate(const Deal& deal, const DealArena& arena) {
         if (!monthly && rule.kind != PaymentRule::Kind::EndDate &&
             rule.kind != PaymentRule::Kind::None) {
             return ErrorCode::Unsupported;
+        }
+        if (deal.principal_rule.kind != PaymentRule::Kind::None &&
+            deal.interest_rule.kind != PaymentRule::Kind::None) {
+            const PaymentRule& interest = deal.interest_rule;
+            if (rule.kind != interest.kind) {
+                return ErrorCode::InvalidSchedule;
+            }
+            if (monthly) {
+                const auto payment_day = [](const PaymentRule& payment) {
+                    return payment.day == 0 ? to_ymd(payment.start).day : payment.day;
+                };
+                if (rule.start != interest.start || rule.period != interest.period ||
+                    payment_day(rule) != payment_day(interest)) {
+                    return ErrorCode::InvalidSchedule;
+                }
+            }
         }
     }
     return check_lists(deal, arena);

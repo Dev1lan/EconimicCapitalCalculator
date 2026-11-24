@@ -81,7 +81,8 @@ double apply_principal(double& balance, double amount) {
 }
 
 double round_money(double amount) {
-    return std::round(amount * 100.0) / 100.0;
+    const double cents = amount * 100.0;
+    return std::isfinite(cents) ? std::round(cents) / 100.0 : amount;
 }
 
 }  
