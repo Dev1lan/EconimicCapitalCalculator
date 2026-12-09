@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <limits>
 #include <sstream>
+#include <span>
 #include <stdexcept>
 
 #include "cfcore/date.hpp"
@@ -30,19 +31,58 @@ const char* const kRequiredColumns[] = {
     "repricing_dttm_rate_schedule_fixed",
 };
 
+enum class Field {
+    deal_id,
+    report_dttm,
+    discriminator,
+    currency_id,
+    side,
+    portfolio_key,
+    current_principal_amt,
+    deal_dttm,
+    maturity_dttm,
+    rate_type_cd,
+    interest_rate,
+    base_indicator_rate,
+    cap_limit_interest_rate,
+    floor_limit_interest_rate,
+    accrued_interest,
+    day_convention_cd,
+    interest_payment_rule_start_dttm,
+    interest_payment_rule_period_cd,
+    interest_payment_rule_day_num,
+    regular_payment_rule_start_dttm,
+    regular_payment_rule_period_cd,
+    regular_payment_rule_day_num,
+    repricing_rule_start_dttm,
+    repricing_rule_period_cd,
+    repricing_rule_day_num,
+    interest_payment,
+    principal_payment,
+    repricing_dttm_schedule,
+    repricing_dttm_rate_schedule_fixed,
+    indicator_lag_days,
+    indicator_lag_cd,
+    repricing_final_rate_schedule
+};
+
+const char* const kOptionalColumns[] = {
+    "indicator_lag_days", "indicator_lag_cd", "repricing_final_rate_schedule"
+};
+
 // Ошибка разбора одной строки: файл продолжает читаться.
 struct RowError {};
 
 std::vector<std::string> split(const std::string& line, char delimiter) {
     std::vector<std::string> cells;
-    std::string cell;
-    std::stringstream stream(line);
-    while (std::getline(stream, cell, delimiter)) {
-        cells.push_back(cell);
+    size_t first = 0;
+    while (first < line.size()) {
+        const size_t end = line.find(delimiter, first);
+        cells.emplace_back(line, first, (end == std::string::npos ? line.size() : end) - first);
+        if (end == std::string::npos) break;
+        first = end + 1;
     }
-    if (!line.empty() && line.back() == delimiter) {
-        cells.emplace_back();
-    }
+    if (!line.empty() && line.back() == delimiter) cells.emplace_back();
     return cells;
 }
 
@@ -202,8 +242,15 @@ Side parse_side(const std::string& text) {
 bool parse_date(const std::string& text, Date& date) {
     int year = 0, month = 0, day = 0;
     char extra = 0;
-    if (text.size() != 10 ||
-        std::sscanf(text.c_str(), "%4d-%2d-%2d%c", &year, &month, &day, &extra) != 3) {
+    if (text.size() != 10) return false;
+    const auto digit = [&](size_t i) { return text[i] >= '0' && text[i] <= '9'; };
+    if (text[4] == '-' && text[7] == '-' && digit(0) && digit(1) && digit(2) && digit(3) &&
+        digit(5) && digit(6) && digit(8) && digit(9)) {
+        year = (text[0] - '0') * 1000 + (text[1] - '0') * 100 + (text[2] - '0') * 10 + text[3] - '0';
+        month = (text[5] - '0') * 10 + text[6] - '0';
+        day = (text[8] - '0') * 10 + text[9] - '0';
+    } else if (std::sscanf(text.c_str(), "%4d-%2d-%2d%c", &year, &month, &day, &extra) != 3) {
+        // Keep legacy edge-case parsing while accelerating canonical ISO dates.
         return false;
     }
     if (month < 1 || month > 12 || day < 1 || day > days_in_month(year, month)) {
@@ -237,6 +284,14 @@ CsvDealReader::CsvDealReader(const std::string& path) : file_(path_from_utf8(pat
             throw std::runtime_error(std::string("в файле нет колонки ") + column);
         }
     }
+    // Resolve names once per file; hot row decoding uses numeric positions.
+    for (const auto& names : {std::span<const char* const>(kRequiredColumns),
+                              std::span<const char* const>(kOptionalColumns)}) {
+        for (const char* name : names) {
+            const auto column = columns_.find(name);
+            field_indices_.push_back(column == columns_.end() ? columns_.size() : column->second);
+        }
+    }
 }
 
 bool CsvDealReader::next_batch(size_t max_deals, std::vector<Deal>& deals, DealArena& arena,
@@ -268,47 +323,47 @@ bool CsvDealReader::next_batch(size_t max_deals, std::vector<Deal>& deals, DealA
             first = end == std::string::npos ? line.size() + 1 : end + 1;
         }
         const std::string empty;
-        const auto cell = [&](const char* name) -> const std::string& {
-            const auto column = columns_.find(name);
-            return column == columns_.end() ? empty : cells[column->second];
+        const auto cell = [&](Field field) -> const std::string& {
+            const size_t index = field_indices_[static_cast<size_t>(field)];
+            return index == columns_.size() ? empty : cells[index];
         };
 
         Deal deal;
         // Даже без остальных полей ошибка должна указывать на сделку.
-        deal.instrument_id = std::strtoll(cell("deal_id").c_str(), nullptr, 10);
+        deal.instrument_id = std::strtoll(cell(Field::deal_id).c_str(), nullptr, 10);
         const size_t interest_size = arena.interest_dates.size();
         const size_t principal_size = arena.principal_items.size();
         const size_t reset_size = arena.reset_items.size();
         try {
-            if (cell("currency_id") != "RUB") {
+            if (cell(Field::currency_id) != "RUB") {
                 errors.push_back({deal.instrument_id, ErrorCode::Unsupported});
                 continue;
             }
-            deal.instrument_id = require_int(cell("deal_id"));
-            deal.portfolio_key = require_int32(cell("portfolio_key"));
-            deal.side = parse_side(cell("side"));
-            deal.outstanding_principal = require_double(cell("current_principal_amt"));
-            deal.report_date = require_date(cell("report_dttm"));
-            deal.start_date = require_date(cell("deal_dttm"));
-            deal.maturity_date = require_date(cell("maturity_dttm"));
-            deal.amortization = parse_amortization(cell("discriminator"));
-            deal.rate_type = parse_rate_type(cell("rate_type_cd"));
-            deal.day_count = parse_day_count(cell("day_convention_cd"));
-            deal.rate = require_double(cell("interest_rate"));
-            deal.indicator_rate = optional_double(cell("base_indicator_rate"));
-            deal.cap = optional_double(cell("cap_limit_interest_rate"));
-            deal.floor = optional_double(cell("floor_limit_interest_rate"));
-            deal.accrued_interest = optional_double(cell("accrued_interest"));
-            deal.interest_rule = parse_rule(cell("interest_payment_rule_start_dttm"),
-                                            cell("interest_payment_rule_period_cd"),
-                                            cell("interest_payment_rule_day_num"), deal.start_date);
-            deal.principal_rule = parse_rule(cell("regular_payment_rule_start_dttm"),
-                                             cell("regular_payment_rule_period_cd"),
-                                             cell("regular_payment_rule_day_num"), deal.start_date);
-            deal.reset_rule = parse_rule(cell("repricing_rule_start_dttm"),
-                                         cell("repricing_rule_period_cd"),
-                                         cell("repricing_rule_day_num"), deal.start_date);
-            const auto& lag = cell("indicator_lag_days");
+            deal.instrument_id = require_int(cell(Field::deal_id));
+            deal.portfolio_key = require_int32(cell(Field::portfolio_key));
+            deal.side = parse_side(cell(Field::side));
+            deal.outstanding_principal = require_double(cell(Field::current_principal_amt));
+            deal.report_date = require_date(cell(Field::report_dttm));
+            deal.start_date = require_date(cell(Field::deal_dttm));
+            deal.maturity_date = require_date(cell(Field::maturity_dttm));
+            deal.amortization = parse_amortization(cell(Field::discriminator));
+            deal.rate_type = parse_rate_type(cell(Field::rate_type_cd));
+            deal.day_count = parse_day_count(cell(Field::day_convention_cd));
+            deal.rate = require_double(cell(Field::interest_rate));
+            deal.indicator_rate = optional_double(cell(Field::base_indicator_rate));
+            deal.cap = optional_double(cell(Field::cap_limit_interest_rate));
+            deal.floor = optional_double(cell(Field::floor_limit_interest_rate));
+            deal.accrued_interest = optional_double(cell(Field::accrued_interest));
+            deal.interest_rule = parse_rule(cell(Field::interest_payment_rule_start_dttm),
+                                            cell(Field::interest_payment_rule_period_cd),
+                                            cell(Field::interest_payment_rule_day_num), deal.start_date);
+            deal.principal_rule = parse_rule(cell(Field::regular_payment_rule_start_dttm),
+                                             cell(Field::regular_payment_rule_period_cd),
+                                             cell(Field::regular_payment_rule_day_num), deal.start_date);
+            deal.reset_rule = parse_rule(cell(Field::repricing_rule_start_dttm),
+                                         cell(Field::repricing_rule_period_cd),
+                                         cell(Field::repricing_rule_day_num), deal.start_date);
+            const auto& lag = cell(Field::indicator_lag_days);
             if (!lag.empty()) {
                 try {
                     const int64_t days = require_int(lag);
@@ -321,13 +376,13 @@ bool CsvDealReader::next_batch(size_t max_deals, std::vector<Deal>& deals, DealA
                     continue;
                 }
             }
-            deal.unsupported_indicator_lag = !cell("indicator_lag_cd").empty();
-            deal.interest_schedule = parse_dates(cell("interest_payment"), arena.interest_dates);
-            deal.principal_schedule = parse_principal(cell("principal_payment"), arena.principal_items);
-            deal.reset_schedule = parse_resets(cell("repricing_dttm_schedule"),
-                                               cell("repricing_dttm_rate_schedule_fixed"),
+            deal.unsupported_indicator_lag = !cell(Field::indicator_lag_cd).empty();
+            deal.interest_schedule = parse_dates(cell(Field::interest_payment), arena.interest_dates);
+            deal.principal_schedule = parse_principal(cell(Field::principal_payment), arena.principal_items);
+            deal.reset_schedule = parse_resets(cell(Field::repricing_dttm_schedule),
+                                               cell(Field::repricing_dttm_rate_schedule_fixed),
                                                arena.reset_items);
-            deal.final_rate_schedule = parse_resets("", cell("repricing_final_rate_schedule"),
+            deal.final_rate_schedule = parse_resets("", cell(Field::repricing_final_rate_schedule),
                                                     arena.reset_items);
             deals.push_back(deal);
         } catch (const RowError&) {

@@ -211,3 +211,16 @@ TEST(Date, ParseAndFormatRoundTrip) {
     EXPECT_FALSE(parse_date("2023-02-29", date));
     EXPECT_FALSE(parse_date("31.08.2022", date));
 }
+
+TEST(Date, ParsesEveryCanonicalIsoDateInSupportedRange) {
+    for (int year = 1900; year <= 2200; ++year) {
+        for (int month = 1; month <= 12; ++month) {
+            for (int day = 1; day <= days_in_month(year, month); ++day) {
+                const Date expected = from_ymd(year, month, day);
+                Date actual = 0;
+                ASSERT_TRUE(parse_date(format_date(expected), actual));
+                ASSERT_EQ(actual, expected);
+            }
+        }
+    }
+}

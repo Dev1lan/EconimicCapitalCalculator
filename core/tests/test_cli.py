@@ -97,6 +97,28 @@ class Cli(unittest.TestCase):
             self.assertEqual((output / name).read_bytes(), reference[name])
         self.assertFalse((output / "cashflows.csv").exists())
 
+    def test_csv_reordered_columns_and_empty_cells(self):
+        fields = COLUMNS + ["repricing_final_rate_schedule", "indicator_lag_days", "indicator_lag_cd", "ignored"]
+        deals = [deal(1, rate_type_cd="FLOAT", base_indicator_rate=0.08, interest_rate=0.02,
+                      repricing_final_rate_schedule="2022-09-15,0.15", indicator_lag_days=0,
+                      cap_limit_interest_rate=0.20, accrued_interest=0, ignored="extra"),
+                 deal(2), deal(3, accrued_interest=12.34)]
+        reference = None
+        for index, columns in enumerate((fields, list(reversed(fields)))):
+            path = self.folder / f"columns-{index}.csv"
+            with path.open("w", encoding="utf-8", newline="") as file:
+                writer = csv.DictWriter(file, columns, delimiter=";")
+                writer.writeheader()
+                writer.writerows(deals)
+            output = self.folder / f"result-{index}"
+            self.run_cfcore(path, output, "--threads", "2", "--policy", "contractual-v2", "--events")
+            self.assertEqual(self.manifest(output)["deals_ok"], 3)
+            files = {name: (output / name).read_bytes() for name in (*FINANCIAL_OUTPUT, "events.csv")}
+            if reference is None:
+                reference = files
+            else:
+                self.assertEqual(files, reference)
+
 
     def test_irrbb_allocations(self):
         input_path = self.folder / "deals.csv"
