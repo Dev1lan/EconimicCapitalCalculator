@@ -23,6 +23,7 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--mode", choices=("summary", "flows"), default="summary")
     parser.add_argument("--baseline-reference", type=Path)
+    parser.add_argument("--include-four", action="store_true", help="Also compare sequential and concurrent four-part runs")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if not 4 <= args.deals <= 300000 or args.threads < 2 or args.repeats < 1:
@@ -36,11 +37,15 @@ def main():
         parser.error("Require estimated output plus 4 GiB free")
     binaries = {"baseline": args.baseline.resolve(), "optimized": args.optimized.resolve()}
     cases = [("single", 1, False), ("sequential-2", 2, False), ("parallel-2", 2, True)]
+    if args.include_four:
+        cases += [("sequential-4", 4, False), ("parallel-4", 4, True)]
     info = {"deals": args.deals, "threads": args.threads, "seed": args.seed, "mode": args.mode,
             "repeats": args.repeats, "platform": platform.platform(), "cpu_count": os.cpu_count(),
             "binary_sha256": {label: sha(binary) for label, binary in binaries.items()},
             "optimized_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "samples": [], "summary": {}}
+    if platform.system() == "Darwin":
+        info["power_settings"] = subprocess.check_output(["pmset", "-g", "custom"], text=True)
     reference = json.loads(args.baseline_reference.read_text()) if args.baseline_reference else None
     if reference:
         if reference["binary_sha256"] != info["binary_sha256"]["baseline"]:
