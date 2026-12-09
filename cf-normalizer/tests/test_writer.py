@@ -9,7 +9,7 @@ import pytest
 
 from normalizer.processor import normalize_deals
 from normalizer.reader import read_csv
-from normalizer.writer import parquet_schema, write_csv, write_parquet, write_quarantine
+from normalizer.writer import parquet_schema, write_csv, write_parquet, write_arrow, write_quarantine
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,3 +110,14 @@ def test_writer_rejects_wrong_schema_and_missing_required(tmp_path, normalized):
 def test_writer_rejects_wrong_quarantine_schema(tmp_path, normalized):
     with pytest.raises(ValueError, match="deal_id"):
         write_quarantine(normalized.quarantine.drop("deal_id"), tmp_path / "bad.csv")
+
+
+@pytest.mark.parametrize("writer", [write_parquet, write_arrow])
+def test_typed_export_failure_preserves_previous_file(tmp_path, normalized, writer):
+    target = tmp_path / "deals.bin"
+    target.write_bytes(b"previous complete artifact")
+    invalid = normalized.deals.with_columns(pl.lit("nan").alias("base_indicator_rate"))
+    with pytest.raises(ValueError, match="NaN"):
+        writer(invalid, target)
+    assert target.read_bytes() == b"previous complete artifact"
+    assert not list(tmp_path.glob("*.partial"))

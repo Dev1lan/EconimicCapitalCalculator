@@ -24,6 +24,7 @@ public:
         try {
             for (size_t i = 0; i < std::max<size_t>(1, count); ++i) {
                 workers_.emplace_back([this] {
+                    current_pool_ = this;
                     for (;;) {
                         std::function<void()> task;
                         {
@@ -48,6 +49,7 @@ public:
     TaskPool& operator=(const TaskPool&) = delete;
 
     size_t size() const { return workers_.size(); }
+    bool owns_this_thread() const { return current_pool_ == this; }
 
     template <class Function>
     auto submit(Function function) -> std::future<std::invoke_result_t<Function>> {
@@ -87,6 +89,7 @@ public:
     }
 
 private:
+    static inline thread_local const TaskPool* current_pool_ = nullptr;
     void stop() {
         {
             const std::lock_guard lock(mutex_);

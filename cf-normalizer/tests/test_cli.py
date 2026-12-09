@@ -129,7 +129,7 @@ def test_python_m_normalizer_entrypoint(tmp_path):
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="исполняемый скрипт POSIX")
-def test_cli_passes_normalized_csv_to_cfcore(tmp_path):
+def test_cli_both_exports_passes_parquet_to_cfcore(tmp_path):
     fake = tmp_path / "fake_cfcore"
     fake.write_text(
         f"#!{sys.executable}\n"
@@ -156,7 +156,7 @@ def test_cli_passes_normalized_csv_to_cfcore(tmp_path):
         "--cfcore", str(fake), "--fixings", str(fixings), "--threads", "2",
     ]) == 0
     arguments = json.loads((out / "core/args.json").read_text(encoding="utf-8"))
-    assert arguments["input"] == str((out / "normalized_deals.csv").resolve())
+    assert arguments["input"] == str((out / "normalized_deals.parquet").resolve())
     assert arguments["fixings"] == str(fixings.resolve())
     assert arguments["threads"] == "2"
     with (out / "normalized_deals.csv").open(encoding="utf-8", newline="") as file:
@@ -164,7 +164,7 @@ def test_cli_passes_normalized_csv_to_cfcore(tmp_path):
     assert row42["base_indicator_rate"] == ""
 
 
-def test_cli_rejects_parquet_only_for_cfcore(tmp_path):
+def test_cli_rejects_invalid_core_executable(tmp_path):
     fake = tmp_path / "fake_cfcore"
     fake.write_text("", encoding="utf-8")
     with pytest.raises(SystemExit) as exc:

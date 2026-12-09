@@ -1,6 +1,8 @@
+include(arrow.cmake)
 add_library(cfcore STATIC
   src/cashflow.cpp
   src/csv_io.cpp
+  src/columnar_io.cpp
   src/date.cpp
   src/engine.cpp
   src/finance.cpp
@@ -10,6 +12,10 @@ add_library(cfcore STATIC
   src/validate.cpp
 )
 target_include_directories(cfcore PUBLIC include PRIVATE src)
+if(CFCORE_WITH_ARROW)
+  target_compile_definitions(cfcore PRIVATE CFCORE_WITH_ARROW=1)
+  target_link_libraries(cfcore PUBLIC ${CFCORE_COLUMNAR_LIBRARIES})
+endif()
 
 # Настройки вычислений наследуются всеми, кто линкуется с ядром, включая тесты.
 add_library(cfcore_options INTERFACE)
@@ -77,6 +83,12 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME Cli.Pipeline COMMAND ${CFCORE_CLI_TEST_COMMAND}
     Cli.test_pipeline_multiple_batches_keep_order_errors_and_trace
     Cli.test_csv_reordered_columns_and_empty_cells)
+  if(CFCORE_WITH_ARROW AND CFCORE_PYARROW_PYTHON)
+    add_test(NAME Cli.Columnar COMMAND "${CFCORE_PYARROW_PYTHON}" -m pytest
+      "${CMAKE_SOURCE_DIR}/cf-normalizer/tests/test_columnar_integration.py" -q)
+    set_tests_properties(Cli.Columnar PROPERTIES
+      ENVIRONMENT "CFCORE_BIN=$<TARGET_FILE:cfcore_cli>")
+  endif()
   if(NOT WIN32)
     add_test(NAME Cli.ManifestEscapesSpecialCharacters COMMAND ${CFCORE_CLI_TEST_COMMAND}
       Cli.test_manifest_escapes_quotes_backslashes_and_controls)

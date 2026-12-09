@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 import polars as pl
+import pyarrow as pa
 
 from normalizer.assumptions import read_assumptions
 
@@ -14,7 +15,7 @@ from normalizer.manual import read_manual_deal_with_policy
 from normalizer.processor import normalize_deals
 from normalizer.reader import read_csv
 from normalizer.reference import complete_from_reference
-from normalizer.writer import write_csv, write_parquet, write_quarantine
+from normalizer.writer import write_csv, write_parquet, write_arrow, stream_arrow, write_quarantine
 
 
 POLICIES = ("base", "legacy-excel", "contractual-v2")
@@ -25,7 +26,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("input", type=Path, help="банковский CSV или JSON при --manual")
     parser.add_argument("--manual", action="store_true", help="рассчитать одну сделку из JSON через cfcore")
     parser.add_argument("--output-dir", type=Path, required=True, help="папка результатов")
-    parser.add_argument("--format", choices=("csv", "parquet", "both"), default="both")
+    parser.add_argument("--format", choices=("csv", "parquet", "arrow", "both"), default=None)
+    parser.add_argument("--arrow-stream", action="store_true", help="передать Arrow IPC напрямую в stdin ядра")
+    parser.add_argument("--flows-format", choices=("csv", "parquet", "arrow"), help="формат денежных потоков ядра")
+    parser.add_argument("--parquet-compression", choices=("none", "snappy", "zstd"), help="сжатие потоков Parquet")
     parser.add_argument("--cfcore", type=Path, help="путь к собранному C++-исполняемому файлу cfcore")
     parser.add_argument("--deal-base", type=Path, help="Excel с допущениями или CSV базы сделок")
     parser.add_argument("--strict-deal-match", action="store_true", help=argparse.SUPPRESS)
@@ -47,6 +51,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bvdpk-file", type=Path)
     parser.add_argument("--bvdpk-source", choices=("demonstration", "bank"))
     args = parser.parse_args(argv)
+    if args.arrow_stream and args.cfcore is None:
+        parser.error("--arrow-stream требует --cfcore")
+    args.format = args.format or ("none" if args.arrow_stream else "parquet" if args.cfcore else "both")
+    if args.cfcore is None and (args.flows_format or args.parquet_compression):
+        parser.error("параметры вывода ядра требуют --cfcore")
+    flows_format = args.flows_format or ("csv" if args.format in ("csv", "both") and not args.arrow_stream else "parquet")
     prepayment_options = (
         ("--prepayment-model", args.prepayment_model),
         ("--prepayment-eligible", args.prepayment_eligible),
@@ -68,8 +78,6 @@ def main(argv: list[str] | None = None) -> int:
                                or any(value is not None for _, value in prepayment_options)):
         parser.error("параметры вывода и режима ядра требуют --cfcore")
 
-    if args.cfcore and args.format == "parquet":
-        parser.error("cfcore пока читает только CSV; используйте --format csv или both")
     if args.threads is not None and args.threads <= 0:
         parser.error("--threads должно быть положительным числом")
     if args.fixings is not None and not args.fixings.is_file():
@@ -113,6 +121,10 @@ def main(argv: list[str] | None = None) -> int:
             path = write_parquet(result.deals, output_dir / "normalized_deals.parquet")
             print(f"Parquet: {path}")
 
+        if args.format == "arrow":
+            path = write_arrow(result.deals, output_dir / "normalized_deals.arrow")
+            print(f"Arrow IPC: {path}")
+
         quarantine_path = write_quarantine(result.quarantine, output_dir / "quarantine.csv")
         if field_sources is not None:
             field_sources_path = output_dir / "field_sources.csv"
@@ -136,10 +148,15 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("Для расчёта риск-бакетов или БВДПК вход должен быть без карантина")
         if args.cfcore is not None:
             core_dir = output_dir / "core"
-            command = [
-                str(args.cfcore.resolve()), "--input", str((output_dir / "normalized_deals.csv").resolve()),
-                "--output-dir", str(core_dir.resolve()),
-            ]
+            extension = "csv" if args.format == "csv" else "arrow" if args.format == "arrow" else "parquet"
+            core_input = "-" if args.arrow_stream else str((output_dir / f"normalized_deals.{extension}").resolve())
+            command = [str(args.cfcore.resolve()), "--input", core_input, "--output-dir", str(core_dir.resolve())]
+            if args.arrow_stream:
+                command.extend(["--input-format", "arrow-stream"])
+            if flows_format != "csv" or args.flows_format is not None:
+                command.extend(["--flows-format", flows_format])
+            if args.parquet_compression:
+                command.extend(["--parquet-compression", args.parquet_compression])
             if args.fixings is not None:
                 command.extend(["--fixings", str(args.fixings.resolve())])
             if args.fallback_fixings is not None:
@@ -162,14 +179,26 @@ def main(argv: list[str] | None = None) -> int:
             if policy is not None:
                 command.extend(["--policy", policy])
             print(f"Запуск cfcore; результаты: {core_dir}", flush=True)
-            completed = subprocess.run(command, check=False)
-            if completed.returncode or not args.manual:
-                return completed.returncode
+            if args.arrow_stream:
+                process = subprocess.Popen(command, stdin=subprocess.PIPE)
+                try:
+                    with process.stdin as sink:
+                        stream_arrow(result.deals, sink)
+                    returncode = process.wait()
+                except BaseException:
+                    if process.poll() is None:
+                        process.terminate()
+                    process.wait()
+                    raise
+            else:
+                returncode = subprocess.run(command, check=False).returncode
+            if returncode or not args.manual:
+                return returncode
             manifest = json.loads((core_dir / "run_manifest.json").read_text(encoding="utf-8"))
             if manifest["deals_ok"] != 1:
                 print(f"Ручная сделка не рассчитана. См. {core_dir / 'errors.csv'}", file=sys.stderr)
                 return 2
-    except (OSError, ValueError, subprocess.SubprocessError, pl.exceptions.PolarsError) as exc:
+    except (OSError, ValueError, subprocess.SubprocessError, pl.exceptions.PolarsError, pa.ArrowException) as exc:
         parser.exit(2, f"Ошибка: {exc}\n")
 
     return 0

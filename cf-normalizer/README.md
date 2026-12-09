@@ -30,8 +30,11 @@ python -m normalizer tests/data/тестовые_сделки_МАИ.csv --outpu
 
 | Параметр | Назначение |
 |---|---|
-| `--format` | `csv`, `parquet` или `both` (по умолчанию `both`) |
+| `--format` | `csv`, `parquet`, `arrow`, `both`; default без ядра — both, с ядром — parquet |
 | `--cfcore PATH` | Запуск C++-ядра после нормализации |
+| `--arrow-stream` | Arrow IPC напрямую в stdin ядра, без нормализованного файла |
+| `--flows-format` | csv, parquet или arrow для денежных потоков |
+| `--parquet-compression` | none, snappy, zstd; default Zstd level 1 |
 | `--fixings PATH` | CSV истории ставки `date,value` |
 | `--threads N` | Число потоков C++-ядра |
 
@@ -41,7 +44,7 @@ python -m normalizer tests/data/тестовые_сделки_МАИ.csv --outpu
 python -m normalizer tests/data/тестовые_сделки_МАИ.csv --output-dir out --cfcore /path/to/cfcore --fixings /path/to/key_rate.csv
 ```
 
-Ядро читает только `normalized_deals.csv`. При `--cfcore` нельзя выбирать `--format parquet`. Результаты ядра записываются в `out/core/`.
+Ядро читает CSV, Parquet и Arrow IPC. При `--cfcore` по умолчанию используются Parquet на входе и для денежных потоков; `--arrow-stream` передаёт IPC через stdin без промежуточного нормализованного файла. `--format csv` сохраняет прежний путь. Результаты ядра записываются в `out/core/`. [Подробная инструкция](../docs/arrow-parquet-pipeline.md).
 
 Для сделок `FLOAT` при `--fixings` поле `base_indicator_rate` оставляется пустым; без `--fixings` сохраняется исходное значение.
 

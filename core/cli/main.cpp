@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <charconv>
+#include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -18,6 +19,7 @@
 #include <vector>
 
 #include "cfcore/csv_io.hpp"
+#include "cfcore/columnar_io.hpp"
 #include "cfcore/date.hpp"
 #include "cfcore/engine.hpp"
 #include "cfcore/task_pool.hpp"
@@ -38,6 +40,9 @@ constexpr size_t kMaxRowLength = 48 + 3 * (kFixedDoubleLength + 1);
 struct Arguments {
     std::string input;
     std::string output_dir;
+    std::string input_format = "auto";
+    std::string flows_format = "csv";
+    std::string parquet_compression = "zstd";
     std::string fixings;
     std::string fallback_fixings;
     int threads = 0;
@@ -57,6 +62,10 @@ void print_usage() {
         "Использование: cfcore --input deals.csv --output-dir out [опции]\n"
         "  --fixings FILE    история индикатора (date,value)\n"
         "  --fallback-fixings FILE  история для сделок без значения индикатора\n"
+        "  --input-format auto|csv|parquet|arrow|arrow-stream\n"
+        "  --flows-format csv|parquet|arrow (default csv)\n"
+        "  --parquet-compression none|snappy|zstd (default zstd level 1)\n"
+        "  --features        print supported formats as JSON\n"
         "  --threads N       число потоков, по умолчанию все ядра\n"
         "  --excel-etalon    правила листа \"1 сделка\"\n"
         "  --policy NAME     base, legacy-excel или contractual-v2\n"
@@ -92,6 +101,9 @@ Arguments parse_arguments(std::span<const std::string> argv) {
         };
         if (name == "--input") args.input = value();
         else if (name == "--output-dir") args.output_dir = value();
+        else if (name == "--input-format") args.input_format = value();
+        else if (name == "--flows-format") args.flows_format = value();
+        else if (name == "--parquet-compression") args.parquet_compression = value();
         else if (name == "--fixings") args.fixings = value();
         else if (name == "--fallback-fixings") args.fallback_fixings = value();
         else if (name == "--threads") args.threads = std::stoi(value());
@@ -146,6 +158,21 @@ Arguments parse_arguments(std::span<const std::string> argv) {
         (prepayment.enabled && args.details_only)) {
         throw std::runtime_error("Параметры БВДПК требуют --prepayment-model bvdpk без --details-only");
     }
+    if (args.input_format == "auto") {
+        const auto dot = args.input.find_last_of('.');
+        auto extension = dot == std::string::npos ? std::string{} : args.input.substr(dot);
+        std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c) { return std::tolower(c); });
+        args.input_format = extension == ".parquet" ? "parquet" :
+                            (extension == ".arrow" || extension == ".ipc" || extension == ".feather") ? "arrow" : "csv";
+    }
+    if (args.input_format != "csv" && args.input_format != "parquet" && args.input_format != "arrow" && args.input_format != "arrow-stream")
+        throw std::runtime_error("unknown input format: " + args.input_format);
+    if (args.flows_format != "csv" && args.flows_format != "parquet" && args.flows_format != "arrow")
+        throw std::runtime_error("unknown cashflow format: " + args.flows_format);
+    if (args.parquet_compression != "none" && args.parquet_compression != "snappy" && args.parquet_compression != "zstd")
+        throw std::runtime_error("unknown parquet compression: " + args.parquet_compression);
+    if ((args.input_format != "csv" || (args.write_flows && args.flows_format != "csv")) && !columnar_available())
+        throw std::runtime_error("Rebuild with CFCORE_WITH_ARROW=ON for Arrow/Parquet support");
     return args;
 }
 
@@ -354,6 +381,12 @@ bool write_risk_allocation(FILE* file, const RiskAllocation& row, Accumulator& t
 }
 
 int run_cli(std::span<const std::string> argv) {
+    if (argv.size() == 2 && argv[1] == "--features") {
+        std::printf("{\"arrow\":%s,\"parquet\":%s,\"arrow_stream\":%s}\n",
+                    columnar_available() ? "true" : "false", columnar_available() ? "true" : "false",
+                    columnar_available() ? "true" : "false");
+        return 0;
+    }
     if (argv.size() == 1 || argv[1] == "--help") {
         print_usage();
         return argv.size() == 1 ? 1 : 0;
@@ -363,6 +396,7 @@ int run_cli(std::span<const std::string> argv) {
         const Arguments args = parse_arguments(argv);
         const int threads = args.threads > 0 ? args.threads
                                              : static_cast<int>(std::max(1u, std::thread::hardware_concurrency()));
+        TaskPool pool(threads);  // Outlives readers, writers and the Arrow executor adapter.
         const bool excel = args.mode == Policy::Mode::LegacyExcel;
         const bool contractual = args.mode == Policy::Mode::ContractualV2;
         const Policy policy = contractual ? Policy::contractual_v2() : excel ? Policy::excel_etalon() : Policy{};
@@ -372,6 +406,7 @@ int run_cli(std::span<const std::string> argv) {
 
         const std::filesystem::path out_dir(std::u8string(args.output_dir.begin(), args.output_dir.end()));
         std::filesystem::create_directories(out_dir);
+        if (!args.details_only) std::filesystem::remove(out_dir / "run_manifest.json");
 
         std::optional<prepayment_cli::Configuration> prepayment;
         if (args.prepayment.enabled) {
@@ -393,7 +428,13 @@ int run_cli(std::span<const std::string> argv) {
         }
 
         File flows_file(nullptr, std::fclose);
-        if (args.write_flows) {
+        std::unique_ptr<ColumnarFlowWriter> columnar_flows;
+        if (args.write_flows && args.flows_format != "csv") {
+            columnar_flows = std::make_unique<ColumnarFlowWriter>(
+                utf8_path(out_dir / ("cashflows." + args.flows_format)), args.flows_format,
+                args.parquet_compression, args.round_output, &pool);
+        }
+        if (args.write_flows && args.flows_format == "csv") {
             flows_file = open_output(out_dir / "cashflows.csv");
             std::fprintf(flows_file.get(),
                          "instrument_id,payment_date,cash_flow_type,amount,rate_used,year_fraction\n");
@@ -427,7 +468,14 @@ int run_cli(std::span<const std::string> argv) {
             arena.fallback_fixings = true;
         }
 
-        CsvDealReader reader(args.input);
+        std::unique_ptr<CsvDealReader> csv_reader;
+        std::unique_ptr<ColumnarDealReader> columnar_reader;
+        if (args.input_format == "csv") csv_reader = std::make_unique<CsvDealReader>(args.input);
+        else columnar_reader = std::make_unique<ColumnarDealReader>(args.input, args.input_format);
+        const auto read_next = [&](size_t count, std::vector<Deal>& deals, DealArena& data, std::vector<DealError>& errors) {
+            return columnar_reader ? columnar_reader->next_batch(count, deals, data, errors)
+                                   : csv_reader->next_batch(count, deals, data, errors);
+        };
         std::vector<DealError> errors;
         Accumulator accumulator;
         size_t deals_ok = 0, flow_count = 0;
@@ -441,7 +489,6 @@ int run_cli(std::span<const std::string> argv) {
 
         // One shared CPU pool: prefetch and formatting compete with computation
         // for the same workers instead of creating independent full-sized pools.
-        TaskPool pool(threads);
         options.task_pool = &pool;
         struct InputBatch {
             std::vector<Deal> deals;
@@ -464,9 +511,8 @@ int run_cli(std::span<const std::string> argv) {
             for (const auto& [key, portfolio] : result.prepayment_portfolios) {
                 prepayment_portfolios[key].merge(portfolio);
             }
-            if (args.write_flows) {
-                write_flows(flows_file.get(), result.flows, pool, format_parts, args.round_output);
-            }
+            if (columnar_flows) columnar_flows->write(result.flows);
+            else if (flows_file) write_flows(flows_file.get(), result.flows, pool, format_parts, args.round_output);
             for (const EventDetail& event : result.event_details) {
                 if (events_file && event.type == EventType::RateReset) {
                     write_repricing(events_file.get(), event);
@@ -496,14 +542,14 @@ int run_cli(std::span<const std::string> argv) {
         std::future<void> output;
         try {
             const auto read_started = std::chrono::steady_clock::now();
-            current->present = reader.next_batch(kBatchSize, current->deals, current->arena, current->errors);
+            current->present = read_next(kBatchSize, current->deals, current->arena, current->errors);
             read_seconds += std::chrono::duration<double>(
                 std::chrono::steady_clock::now() - read_started).count();
             while (current->present) {
-                next_input = pool.submit([&reader, &read_seconds, batch = std::move(spare)]() mutable {
+                next_input = pool.submit([&read_next, &read_seconds, batch = std::move(spare)]() mutable {
                     const auto started = std::chrono::steady_clock::now();
                     batch->errors.clear();
-                    batch->present = reader.next_batch(kBatchSize, batch->deals, batch->arena, batch->errors);
+                    batch->present = read_next(kBatchSize, batch->deals, batch->arena, batch->errors);
                     read_seconds += std::chrono::duration<double>(
                         std::chrono::steady_clock::now() - started).count();
                     return std::move(batch);
@@ -521,6 +567,12 @@ int run_cli(std::span<const std::string> argv) {
                 current = next_input.get();
             }
             if (output.valid()) output.get();
+            const auto finalize_started = std::chrono::steady_clock::now();
+            if (columnar_flows) columnar_flows->close();
+            if (flows_file && std::fflush(flows_file.get()) != 0)
+                throw std::runtime_error("failed to flush cashflows.csv");
+            output_seconds += std::chrono::duration<double>(
+                std::chrono::steady_clock::now() - finalize_started).count();
         } catch (...) {
             // Pool futures do not join on destruction. Drain referenced work
             // before releasing reader/buffers/files during stack unwinding.
@@ -624,6 +676,10 @@ int run_cli(std::span<const std::string> argv) {
                      ",\n  \"pipeline\": {\"batch_size\": %zu, \"read_seconds\": %.6f, "
                      "\"compute_seconds\": %.6f, \"output_seconds\": %.6f}",
                      kBatchSize, read_seconds, compute_seconds, output_seconds);
+        std::fprintf(manifest.get(), ",\n  \"input_format\": %s, \"flows_format\": %s, \"parquet_compression\": %s",
+                     json_string(args.input_format).c_str(),
+                     json_string(args.write_flows ? args.flows_format : "none").c_str(),
+                     json_string(args.write_flows && args.flows_format == "parquet" ? args.parquet_compression : "none").c_str());
         const auto& fixings_path = arena.fallback_fixings ? args.fallback_fixings : args.fixings;
         if (!fixings_path.empty()) {
             std::fprintf(manifest.get(), ",\n  \"fixings\": {\"mode\": \"%s\", \"path\": %s}",

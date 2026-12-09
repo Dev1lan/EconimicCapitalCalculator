@@ -4,7 +4,6 @@ import csv
 from itertools import islice
 import json
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -19,7 +18,7 @@ DEAL_BASE = ROOT / "data" / "input" / "assumptions.xlsx"
 
 def ensure_built():
     sources = [ROOT / "CMakeLists.txt"]
-    sources.extend(p for p in (ROOT / "core").rglob("*") if p.suffix in {".cpp", ".hpp", ".txt"})
+    sources.extend(p for p in (ROOT / "core").rglob("*") if p.suffix in {".cpp", ".hpp", ".txt", ".cmake"})
     newest = max(p.stat().st_mtime for p in sources)
     if BINARY.exists() and BINARY.stat().st_mtime >= newest:
         return
@@ -35,10 +34,10 @@ def command_file(args):
         print(f"Файл не найден: {path}", file=sys.stderr)
         return 1
     ensure_built()
-    out_dir = OUT / f"file_{path.stem}"
-    shutil.rmtree(out_dir, ignore_errors=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    out_dir = pathlib.Path(tempfile.mkdtemp(prefix=f"file_{path.stem}_", dir=OUT))
     command = [str(BINARY), "--input", str(path), "--output-dir", str(out_dir), "--fixings", str(FIXINGS),
-               "--details-only"]
+               "--details-only", "--flows-format", args.flows_format]
     if args.summary_only:
         command.append("--no-flows")
     started = time.monotonic()
@@ -46,7 +45,7 @@ def command_file(args):
     elapsed = time.monotonic() - started
     if result.returncode == 0:
         if not args.summary_only:
-            print(out_dir / "cashflows.csv")
+            print(out_dir / f"cashflows.{args.flows_format}")
         print(out_dir / "deal_summary.csv")
         print(f"Время: {elapsed:.3f} с")
     return result.returncode
@@ -72,7 +71,14 @@ def command_csv(args):
     ensure_built()
     OUT.mkdir(parents=True, exist_ok=True)
     out_dir = pathlib.Path(tempfile.mkdtemp(prefix=f"csv_{path.stem}_", dir=OUT))
-    options = [str(path), "--format", "csv", "--output-dir", str(out_dir), "--cfcore", str(BINARY)]
+    options = [str(path), "--output-dir", str(out_dir), "--cfcore", str(BINARY),
+               "--flows-format", args.flows_format]
+    if args.transfer == "arrow":
+        options.append("--arrow-stream")
+    else:
+        options.extend(["--format", args.transfer])
+    if args.summary_only:
+        options.append("--no-flows")
     if args.deal_base is not None:
         options.extend(["--deal-base", str(pathlib.Path(args.deal_base).expanduser())])
     elif DEAL_BASE.is_file():
@@ -88,7 +94,8 @@ def command_csv(args):
     core_dir = out_dir / "core"
     manifest = json.loads((core_dir / "run_manifest.json").read_text(encoding="utf-8"))
     if manifest["deals_ok"]:
-        print(core_dir / "cashflows.csv")
+        if not args.summary_only:
+            print(core_dir / f"cashflows.{args.flows_format}")
         print(core_dir / "deal_summary.csv", flush=True)
     quarantine_path = out_dir / "quarantine.csv"
     with quarantine_path.open(encoding="utf-8", newline="") as quarantine:
@@ -123,15 +130,21 @@ def main():
     file = commands.add_parser("file", help="посчитать нормализованный файл")
     file.add_argument("path")
     file.add_argument("--summary-only", action="store_true", help="писать только deal_summary.csv")
+    file.add_argument("--flows-format", choices=("csv", "parquet", "arrow"), default="parquet")
     file.set_defaults(handler=command_file)
     csv = commands.add_parser("csv", help="нормализовать банковский CSV и посчитать сделки")
     csv.add_argument("path", help="банковский CSV или экспорт из Excel")
     csv.add_argument("--fixings", help="CSV истории индикатора для FLOAT")
     csv.add_argument("--deal-base", help="Excel с допущениями или CSV базы для заполнения полей")
+    csv.add_argument("--transfer", choices=("parquet", "arrow", "csv"), default="parquet",
+                     help="parquet: файл; arrow: IPC напрямую в stdin ядра")
+    csv.add_argument("--flows-format", choices=("csv", "parquet", "arrow"), default="parquet")
+    csv.add_argument("--summary-only", action="store_true")
     csv.set_defaults(handler=command_csv)
     argv = sys.argv[1:]
     if argv and not argv[0].startswith("-") and argv[0] not in {"file", "csv"}:
-        argv = ["csv", *argv]
+        command = "file" if pathlib.Path(argv[0]).suffix.lower() in {".parquet", ".arrow", ".ipc"} else "csv"
+        argv = [command, *argv]
     args = parser.parse_args(argv)
     try:
         return args.handler(args)

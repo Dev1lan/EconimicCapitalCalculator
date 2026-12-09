@@ -12,66 +12,16 @@
 #include <stdexcept>
 
 #include "cfcore/date.hpp"
+#include "internal/deal_parse.hpp"
 
 namespace cfcore {
+
+using namespace detail;
 
 namespace {
 
 constexpr char kDelimiter = ';';
 
-const char* const kRequiredColumns[] = {
-    "deal_id", "report_dttm", "discriminator", "currency_id", "side", "portfolio_key",
-    "current_principal_amt", "deal_dttm", "maturity_dttm", "rate_type_cd", "interest_rate",
-    "base_indicator_rate", "cap_limit_interest_rate", "floor_limit_interest_rate",
-    "accrued_interest", "day_convention_cd",
-    "interest_payment_rule_start_dttm", "interest_payment_rule_period_cd", "interest_payment_rule_day_num",
-    "regular_payment_rule_start_dttm", "regular_payment_rule_period_cd", "regular_payment_rule_day_num",
-    "repricing_rule_start_dttm", "repricing_rule_period_cd", "repricing_rule_day_num",
-    "interest_payment", "principal_payment", "repricing_dttm_schedule",
-    "repricing_dttm_rate_schedule_fixed",
-};
-
-enum class Field {
-    deal_id,
-    report_dttm,
-    discriminator,
-    currency_id,
-    side,
-    portfolio_key,
-    current_principal_amt,
-    deal_dttm,
-    maturity_dttm,
-    rate_type_cd,
-    interest_rate,
-    base_indicator_rate,
-    cap_limit_interest_rate,
-    floor_limit_interest_rate,
-    accrued_interest,
-    day_convention_cd,
-    interest_payment_rule_start_dttm,
-    interest_payment_rule_period_cd,
-    interest_payment_rule_day_num,
-    regular_payment_rule_start_dttm,
-    regular_payment_rule_period_cd,
-    regular_payment_rule_day_num,
-    repricing_rule_start_dttm,
-    repricing_rule_period_cd,
-    repricing_rule_day_num,
-    interest_payment,
-    principal_payment,
-    repricing_dttm_schedule,
-    repricing_dttm_rate_schedule_fixed,
-    indicator_lag_days,
-    indicator_lag_cd,
-    repricing_final_rate_schedule
-};
-
-const char* const kOptionalColumns[] = {
-    "indicator_lag_days", "indicator_lag_cd", "repricing_final_rate_schedule"
-};
-
-// Ошибка разбора одной строки: файл продолжает читаться.
-struct RowError {};
 
 std::vector<std::string> split(const std::string& line, char delimiter) {
     std::vector<std::string> cells;
@@ -100,6 +50,10 @@ bool read_line(std::istream& stream, std::string& line) {
 std::filesystem::path path_from_utf8(const std::string& text) {
     return std::filesystem::path(std::u8string(text.begin(), text.end()));
 }
+
+}  // namespace
+
+namespace detail {
 
 double require_double(const std::string& text) {
     char* end = nullptr;
@@ -237,7 +191,7 @@ Side parse_side(const std::string& text) {
     throw RowError{};
 }
 
-}  // namespace
+}  // namespace detail
 
 bool parse_date(const std::string& text, Date& date) {
     int year = 0, month = 0, day = 0;
