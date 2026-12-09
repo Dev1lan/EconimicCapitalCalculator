@@ -348,6 +348,10 @@ struct ColumnarFlowWriter::Impl {
         if (format == "parquet") {
             parquet::WriterProperties::Builder properties;
             properties.max_row_group_length(kRowGroup);
+            // Amounts have high cardinality: avoid repeatedly building a large
+            // dictionary only to fall back. Byte-stream split preserves float64
+            // bits while making the exponent/mantissa byte streams compressible.
+            properties.disable_dictionary("amount")->encoding("amount", parquet::Encoding::BYTE_STREAM_SPLIT);
             if (compression == "zstd") properties.compression(arrow::Compression::ZSTD)->compression_level(1);
             else if (compression == "snappy") properties.compression(arrow::Compression::SNAPPY);
             else if (compression == "none") properties.compression(arrow::Compression::UNCOMPRESSED);
