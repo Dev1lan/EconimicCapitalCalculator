@@ -60,6 +60,43 @@ class Cli(unittest.TestCase):
     def manifest(self, output_dir):
         return json.loads((output_dir / "run_manifest.json").read_text(encoding="utf-8"))
 
+    def test_pipeline_multiple_batches_keep_order_errors_and_trace(self):
+        path = self.folder / "batches.csv"
+        count = 33000
+        with path.open("w", encoding="utf-8", newline="") as file:
+            writer = csv.DictWriter(file, COLUMNS, delimiter=";")
+            writer.writeheader()
+            for i in range(1, count + 1):
+                overrides = {}
+                if i == 16385:
+                    overrides["currency_id"] = "USD"  # Parser rejects a row near a batch boundary.
+                if i == 32768:
+                    overrides["current_principal_amt"] = "nan"  # Core rejects a different row.
+                writer.writerow(deal(i, **overrides))
+        reference = None
+        for threads in (1, 2, 8):
+            output = self.folder / f"threads-{threads}"
+            self.run_cfcore(path, output, "--threads", str(threads), "--events", "--trace-deal", str(count))
+            files = {name: (output / name).read_bytes()
+                     for name in (*FINANCIAL_OUTPUT, "events.csv", "deal_trace.csv")}
+            if reference is None:
+                reference = files
+            else:
+                self.assertEqual(files, reference)
+            manifest = self.manifest(output)
+            self.assertEqual((manifest["deals_ok"], manifest["deals_failed"]), (count - 2, 2))
+            self.assertEqual(manifest["flows"], 3 * (count - 2))
+            self.assertEqual([int(row["instrument_id"]) for row in rows(output / "deal_summary.csv")],
+                             [i for i in range(1, count + 1) if i not in (16385, 32768)])
+            self.assertEqual({row["instrument_id"] for row in rows(output / "deal_trace.csv")}, {str(count)})
+            self.assertEqual({(row["instrument_id"], row["error_code"]) for row in rows(output / "errors.csv")},
+                             {("16385", "UNSUPPORTED"), ("32768", "INVALID_NUMBER")})
+        output = self.folder / "no-flows"
+        self.run_cfcore(path, output, "--threads", "8", "--no-flows")
+        for name in ("buckets.csv", "errors.csv", "deal_summary.csv"):
+            self.assertEqual((output / name).read_bytes(), reference[name])
+        self.assertFalse((output / "cashflows.csv").exists())
+
 
     def test_irrbb_allocations(self):
         input_path = self.folder / "deals.csv"

@@ -7,6 +7,7 @@
 #include <thread>
 
 #include "cfcore/date.hpp"
+#include "cfcore/task_pool.hpp"
 
 #ifdef __FAST_MATH__
 #error "cfcore нельзя собирать с -ffast-math: ломается суммирование Ньюмана"
@@ -191,24 +192,47 @@ PortfolioResult run_portfolio(std::span<const Deal> deals, const DealArena& aren
         }
     };
 
-    const size_t thread_count = std::clamp<size_t>(options.threads, 1, std::max<size_t>(chunk_count, 1));
-    std::vector<std::thread> threads;
-    threads.reserve(thread_count - 1);
-    for (size_t t = 1; t < thread_count; ++t) {
-        threads.emplace_back(worker);
-    }
-    worker();
-    for (std::thread& thread : threads) {
-        thread.join();
-    }
-    if (failure) {
-        std::rethrow_exception(failure);
+    if (options.task_pool) {
+        options.task_pool->parallel_for(chunk_count, [&](size_t c) {
+            const size_t first = c * kChunkSize;
+            process_chunk(deals.subspan(first, std::min(kChunkSize, deals.size() - first)),
+                          arena, policy, options, chunks[c]);
+        });
+    } else {
+        const size_t thread_count = std::clamp<size_t>(options.threads, 1, std::max<size_t>(chunk_count, 1));
+        std::vector<std::thread> threads;
+        threads.reserve(thread_count - 1);
+        for (size_t t = 1; t < thread_count; ++t) {
+            threads.emplace_back(worker);
+        }
+        worker();
+        for (std::thread& thread : threads) {
+            thread.join();
+        }
+        if (failure) {
+            std::rethrow_exception(failure);
+        }
     }
 
     PortfolioResult result;
+    size_t flows = 0, summaries = 0, errors = 0, events = 0, risks = 0;
+    for (const auto& chunk : chunks) {
+        flows += chunk.flows.size();
+        summaries += chunk.summaries.size();
+        errors += chunk.errors.size();
+        events += chunk.event_details.size();
+        risks += chunk.risk_allocations.size();
+    }
+    result.flows.reserve(flows);
+    result.summaries.reserve(summaries);
+    result.errors.reserve(errors);
+    result.event_details.reserve(events);
+    result.risk_allocations.reserve(risks);
     for (ChunkResult& chunk : chunks) {
         result.accumulator.merge(chunk.accumulator);
         result.flows.insert(result.flows.end(), chunk.flows.begin(), chunk.flows.end());
+        // Release consumed chunks instead of holding a second full flow copy.
+        std::vector<CashFlow>().swap(chunk.flows);
         result.summaries.insert(result.summaries.end(), chunk.summaries.begin(), chunk.summaries.end());
         result.errors.insert(result.errors.end(), chunk.errors.begin(), chunk.errors.end());
         result.event_details.insert(result.event_details.end(), chunk.event_details.begin(),

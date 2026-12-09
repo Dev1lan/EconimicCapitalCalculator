@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <future>
 #include <iostream>
 #include <limits>
 #include <map>
@@ -19,6 +20,7 @@
 #include "cfcore/csv_io.hpp"
 #include "cfcore/date.hpp"
 #include "cfcore/engine.hpp"
+#include "cfcore/task_pool.hpp"
 
 #include "model_input.hpp"
 #include "prepayment_cli.hpp"
@@ -27,7 +29,7 @@ using namespace cfcore;
 
 namespace {
 
-constexpr size_t kBatchSize = 100000;
+constexpr size_t kBatchSize = 16384;  // Bounded pipeline, 16 deterministic compute chunks.
 constexpr size_t kFormatBlock = 65536;  // строк cashflows.csv на поток за один проход
 constexpr size_t kReservedBytesPerRow = 160;
 constexpr size_t kFixedDoubleLength = std::numeric_limits<double>::max_exponent10 + 13;
@@ -221,32 +223,38 @@ void append_flow(std::string& text, const CashFlow& flow, bool round_output) {
 
 // Текст готовят все потоки, а в файл части идут строго по порядку, поэтому
 // содержимое не зависит от числа потоков.
-void write_flows(FILE* file, std::span<const CashFlow> flows, int threads, bool round_output) {
-    std::vector<std::string> parts(threads);
-    for (std::string& part : parts) {
-        part.reserve(kFormatBlock * kReservedBytesPerRow);
-    }
-    while (!flows.empty()) {
-        std::vector<std::thread> workers;
-        int used = 0;
-        for (; used < threads && !flows.empty(); ++used) {
-            const auto slice = flows.first(std::min(kFormatBlock, flows.size()));
-            flows = flows.subspan(slice.size());
-            parts[used].clear();
-            workers.emplace_back([slice, round_output, &part = parts[used]] {
-                for (const CashFlow& flow : slice) {
-                    append_flow(part, flow, round_output);
-                }
-            });
-        }
-        for (std::thread& worker : workers) {
-            worker.join();
-        }
-        for (int i = 0; i < used; ++i) {
-            if (std::fwrite(parts[i].data(), 1, parts[i].size(), file) != parts[i].size()) {
+void write_flows(FILE* file, std::span<const CashFlow> flows, TaskPool& pool,
+                 std::vector<std::string>& parts, bool round_output) {
+    if (flows.empty()) return;
+    const size_t blocks = (flows.size() + kFormatBlock - 1) / kFormatBlock;
+    const size_t slots = std::min(pool.size() * 2, blocks);
+    if (parts.size() < slots) parts.resize(slots);
+    std::vector<std::future<void>> pending(slots);
+    const auto schedule = [&](size_t slot, size_t block) {
+        const size_t first = block * kFormatBlock;
+        const auto slice = flows.subspan(first, std::min(kFormatBlock, flows.size() - first));
+        return pool.submit([&, slot, slice] {
+            auto& part = parts[slot];
+            part.clear();
+            if (part.capacity() == 0) part.reserve(kFormatBlock * kReservedBytesPerRow);
+            for (const CashFlow& flow : slice) append_flow(part, flow, round_output);
+        });
+    };
+    try {
+        for (size_t i = 0; i < slots; ++i) pending[i] = schedule(i, i);
+        for (size_t block = 0; block < blocks; ++block) {
+            const size_t slot = block % slots;
+            pending[slot].get();
+            const auto& part = parts[slot];
+            if (std::fwrite(part.data(), 1, part.size(), file) != part.size()) {
                 throw std::runtime_error("не удалось записать cashflows.csv, проверьте место на диске");
             }
+            // Refill this slot while earlier/later slots are being written.
+            if (block + slots < blocks) pending[slot] = schedule(slot, block + slots);
         }
+    } catch (...) {
+        for (auto& task : pending) if (task.valid()) task.wait();
+        throw;
     }
 }
 
@@ -420,7 +428,6 @@ int run_cli(std::span<const std::string> argv) {
         }
 
         CsvDealReader reader(args.input);
-        std::vector<Deal> deals;
         std::vector<DealError> errors;
         Accumulator accumulator;
         size_t deals_ok = 0, flow_count = 0;
@@ -432,9 +439,25 @@ int run_cli(std::span<const std::string> argv) {
         options.risk_coupons = args.risk_buckets ? &risk_coupons : nullptr;
         options.prepayment_rates = prepayment ? &prepayment->rates : nullptr;
 
-        // Порция считается, результат записывается, память порции переиспользуется.
-        while (reader.next_batch(kBatchSize, deals, arena, errors)) {
-            PortfolioResult result = run_portfolio(deals, arena, policy, options);
+        // One shared CPU pool: prefetch and formatting compete with computation
+        // for the same workers instead of creating independent full-sized pools.
+        TaskPool pool(threads);
+        options.task_pool = &pool;
+        struct InputBatch {
+            std::vector<Deal> deals;
+            DealArena arena;
+            std::vector<DealError> errors;
+            bool present = false;
+        };
+        auto current = std::make_unique<InputBatch>();
+        auto spare = std::make_unique<InputBatch>();
+        current->arena = arena;
+        spare->arena = arena;
+        double read_seconds = 0, compute_seconds = 0, output_seconds = 0;
+        std::vector<std::string> format_parts;
+        const auto write_result = [&](PortfolioResult result, std::vector<DealError> parse_errors) {
+            const auto output_started = std::chrono::steady_clock::now();
+            errors.insert(errors.end(), parse_errors.begin(), parse_errors.end());
             accumulator.merge(result.accumulator);
             errors.insert(errors.end(), result.errors.begin(), result.errors.end());
             deals_ok += result.summaries.size();
@@ -442,7 +465,7 @@ int run_cli(std::span<const std::string> argv) {
                 prepayment_portfolios[key].merge(portfolio);
             }
             if (args.write_flows) {
-                write_flows(flows_file.get(), result.flows, threads, args.round_output);
+                write_flows(flows_file.get(), result.flows, pool, format_parts, args.round_output);
             }
             for (const EventDetail& event : result.event_details) {
                 if (events_file && event.type == EventType::RateReset) {
@@ -466,6 +489,44 @@ int run_cli(std::span<const std::string> argv) {
                 }
                 std::fprintf(summary_file.get(), ",%s\n", to_string(s.current_interest_source));
             }
+            output_seconds += std::chrono::duration<double>(
+                std::chrono::steady_clock::now() - output_started).count();
+        };
+        std::future<std::unique_ptr<InputBatch>> next_input;
+        std::future<void> output;
+        try {
+            const auto read_started = std::chrono::steady_clock::now();
+            current->present = reader.next_batch(kBatchSize, current->deals, current->arena, current->errors);
+            read_seconds += std::chrono::duration<double>(
+                std::chrono::steady_clock::now() - read_started).count();
+            while (current->present) {
+                next_input = pool.submit([&reader, &read_seconds, batch = std::move(spare)]() mutable {
+                    const auto started = std::chrono::steady_clock::now();
+                    batch->errors.clear();
+                    batch->present = reader.next_batch(kBatchSize, batch->deals, batch->arena, batch->errors);
+                    read_seconds += std::chrono::duration<double>(
+                        std::chrono::steady_clock::now() - started).count();
+                    return std::move(batch);
+                });
+                const auto compute_started = std::chrono::steady_clock::now();
+                auto result = run_portfolio(current->deals, current->arena, policy, options);
+                compute_seconds += std::chrono::duration<double>(
+                    std::chrono::steady_clock::now() - compute_started).count();
+                // At most one output batch and one next input may be in flight.
+                // Waiting here bounds retained results even if the disk is slow.
+                if (output.valid()) output.get();
+                output = std::async(std::launch::async, write_result,
+                                    std::move(result), std::move(current->errors));
+                spare = std::move(current);
+                current = next_input.get();
+            }
+            if (output.valid()) output.get();
+        } catch (...) {
+            // Pool futures do not join on destruction. Drain referenced work
+            // before releasing reader/buffers/files during stack unwinding.
+            if (next_input.valid()) next_input.wait();
+            if (output.valid()) output.wait();
+            throw;
         }
 
         if (args.details_only) {
@@ -559,6 +620,10 @@ int run_cli(std::span<const std::string> argv) {
                      policy.first_period_from_prev_pay ? "true" : "false",
                      policy.include_payment_on_report ? "true" : "false",
                      policy.float_rate_is_spread ? "true" : "false");
+        std::fprintf(manifest.get(),
+                     ",\n  \"pipeline\": {\"batch_size\": %zu, \"read_seconds\": %.6f, "
+                     "\"compute_seconds\": %.6f, \"output_seconds\": %.6f}",
+                     kBatchSize, read_seconds, compute_seconds, output_seconds);
         const auto& fixings_path = arena.fallback_fixings ? args.fallback_fixings : args.fixings;
         if (!fixings_path.empty()) {
             std::fprintf(manifest.get(), ",\n  \"fixings\": {\"mode\": \"%s\", \"path\": %s}",

@@ -124,10 +124,17 @@ def run_case(binary, inputs, work, case, budget, flows):
         after = resource.getrusage(resource.RUSAGE_CHILDREN)
         cpu = after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime
         size = sum(path.stat().st_size for directory in directories for path in directory.iterdir())
+        stages = {}
+        for directory in directories:
+            manifest = json.loads((directory / "run_manifest.json").read_text())
+            for key, value in manifest.get("pipeline", {}).items():
+                if key.endswith("_seconds"):
+                    stages[key] = stages.get(key, 0) + value
         outputs = fingerprint(directories, flows)
         return {"case": name, "flows": flows, "seconds": elapsed,
                 "cpu_seconds": cpu, "average_cpu_cores": cpu / elapsed,
-                "threads_per_process": budgets, "output_bytes": size}, outputs
+                "threads_per_process": budgets, "output_bytes": size,
+                "pipeline_stage_seconds_sum": stages}, outputs
 
 
 def main():

@@ -74,6 +74,8 @@ if(Python3_Interpreter_FOUND)
     Cli.test_irrbb_allocations Cli.test_irrbb_incomplete_diagnostics)
   add_test(NAME Cli.Prepayment COMMAND ${CFCORE_CLI_TEST_COMMAND}
     Cli.test_prepayment_scenarios_and_conservation Cli.test_prepayment_validation_and_portfolio_rates)
+  add_test(NAME Cli.Pipeline COMMAND ${CFCORE_CLI_TEST_COMMAND}
+    Cli.test_pipeline_multiple_batches_keep_order_errors_and_trace)
   if(NOT WIN32)
     add_test(NAME Cli.ManifestEscapesSpecialCharacters COMMAND ${CFCORE_CLI_TEST_COMMAND}
       Cli.test_manifest_escapes_quotes_backslashes_and_controls)

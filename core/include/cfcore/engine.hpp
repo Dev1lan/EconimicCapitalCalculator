@@ -15,6 +15,8 @@
 
 namespace cfcore {
 
+class TaskPool;
+
 enum class ErrorCode : uint8_t {
     Ok,
     Unsupported,
@@ -114,6 +116,7 @@ struct RunOptions {
     std::optional<int64_t> trace_deal = std::nullopt;
     const RiskCoupons* risk_coupons = nullptr;
     const PrepaymentRates* prepayment_rates = nullptr;
+    TaskPool* task_pool = nullptr;  // Optional shared read/compute/format executor.
 };
 
 struct PortfolioResult {

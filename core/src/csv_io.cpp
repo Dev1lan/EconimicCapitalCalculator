@@ -247,14 +247,26 @@ bool CsvDealReader::next_batch(size_t max_deals, std::vector<Deal>& deals, DealA
     arena.reset_items.clear();
 
     std::string line;
+    // Keep cell capacities between rows. The normalized format is unquoted;
+    // extra columns are ignored and missing columns stay empty, as before.
+    std::vector<std::string> cells(columns_.size());
     bool read_any = false;
     while (deals.size() < max_deals && read_line(file_, line)) {
         if (line.empty()) {
             continue;
         }
         read_any = true;
-        auto cells = split(line, kDelimiter);
-        cells.resize(columns_.size());
+        size_t first = 0;
+        for (auto& value : cells) {
+            if (first > line.size()) {
+                value.clear();
+                continue;
+            }
+            const size_t end = line.find(kDelimiter, first);
+            value.assign(line.data() + first,
+                         (end == std::string::npos ? line.size() : end) - first);
+            first = end == std::string::npos ? line.size() + 1 : end + 1;
+        }
         const std::string empty;
         const auto cell = [&](const char* name) -> const std::string& {
             const auto column = columns_.find(name);

@@ -24,7 +24,7 @@ public:
 
 private:
     std::ifstream file_;
-    std::map<std::string, size_t> columns_;
+    std::map<std::string, size_t, std::less<>> columns_;
 };
 
 // История индикатора: файл с колонками date,value, отсортированный по дате. Путь в UTF-8.
