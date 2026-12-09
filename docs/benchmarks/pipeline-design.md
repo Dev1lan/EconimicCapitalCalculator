@@ -1,7 +1,7 @@
 # Конвейер одного портфеля
 
-Ветка `codex/single-portfolio-pipeline` основана на ветке эксперимента
-`codex/portfolio-concurrency-benchmark`. Финансовые формулы не меняются.
+Ветка `perf/single-portfolio-pipeline` основана на ветке эксперимента
+`perf/portfolio-concurrency-benchmark`. Финансовые формулы не меняются.
 
 ## Что изменено
 

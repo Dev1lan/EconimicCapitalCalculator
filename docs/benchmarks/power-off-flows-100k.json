@@ -1,0 +1,975 @@
+{
+  "deals": 100000,
+  "threads": 8,
+  "seed": 42,
+  "mode": "flows",
+  "repeats": 5,
+  "platform": "macOS-15.6-arm64-arm-64bit-Mach-O",
+  "cpu_count": 8,
+  "binary_sha256": {
+    "baseline": "5792d5acfe2724e3cd697905e1e434a7280d8363cd713b9a5aae3b1c6e54e965",
+    "optimized": "65e2153daf27219cbc1ddfb2c1e36278fc95235328c8774db20fc8db5efe736f"
+  },
+  "optimized_commit": "4e51333041991d7c1dc151332092a78330317c93",
+  "samples": [
+    {
+      "case": "parallel-2",
+      "flows": true,
+      "seconds": 2.2687519579776563,
+      "cpu_seconds": 7.930220999999996,
+      "average_cpu_cores": 3.4954111982646703,
+      "threads_per_process": [
+        4,
+        4
+      ],
+      "output_bytes": 2275830034,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.16369899999999998,
+        "compute_seconds": 1.0623719999999999,
+        "output_seconds": 3.6734929999999997
+      },
+      "binary": "optimized",
+      "repeat": 1,
+      "verified": true
+    },
+    {
+      "case": "sequential-4",
+      "flows": true,
+      "seconds": 3.279770458000712,
+      "cpu_seconds": 9.028135,
+      "average_cpu_cores": 2.752672821348414,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275856685,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 1,
+      "verified": true
+    },
+    {
+      "case": "parallel-2",
+      "flows": true,
+      "seconds": 2.6916287500062026,
+      "cpu_seconds": 8.472792000000005,
+      "average_cpu_cores": 3.1478308440495297,
+      "threads_per_process": [
+        4,
+        4
+      ],
+      "output_bytes": 2275829794,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 1,
+      "verified": true
+    },
+    {
+      "case": "sequential-4",
+      "flows": true,
+      "seconds": 2.138942625024356,
+      "cpu_seconds": 8.729091999999998,
+      "average_cpu_cores": 4.081031392742758,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275857165,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.12942900000000002,
+        "compute_seconds": 0.7646790000000001,
+        "output_seconds": 1.460318
+      },
+      "binary": "optimized",
+      "repeat": 1,
+      "verified": true
+    },
+    {
+      "case": "single",
+      "flows": true,
+      "seconds": 1.769101874961052,
+      "cpu_seconds": 8.574345000000001,
+      "average_cpu_cores": 4.846722012653325,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275816384,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.173922,
+        "compute_seconds": 0.873731,
+        "output_seconds": 1.621919
+      },
+      "binary": "optimized",
+      "repeat": 1,
+      "verified": true
+    },
+    {
+      "case": "sequential-2",
+      "flows": true,
+      "seconds": 1.8508117909659632,
+      "cpu_seconds": 8.706370000000001,
+      "average_cpu_cores": 4.704081766982926,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275830034,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.15869499999999997,
+        "compute_seconds": 0.863183,
+        "output_seconds": 1.576415
+      },
+      "binary": "optimized",
+      "repeat": 1,
+      "verified": true
+    },
+    {
+      "case": "parallel-4",
+      "flows": true,
+      "seconds": 1.887235083966516,
+      "cpu_seconds": 7.835843999999996,
+      "average_cpu_cores": 4.152023278165712,
+      "threads_per_process": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "output_bytes": 2275857165,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.144071,
+        "compute_seconds": 1.867588,
+        "output_seconds": 6.086873
+      },
+      "binary": "optimized",
+      "repeat": 1,
+      "verified": true
+    },
+    {
+      "case": "parallel-4",
+      "flows": true,
+      "seconds": 2.3132029590196908,
+      "cpu_seconds": 8.728114999999999,
+      "average_cpu_cores": 3.77317302226644,
+      "threads_per_process": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "output_bytes": 2275856685,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 1,
+      "verified": true
+    },
+    {
+      "case": "single",
+      "flows": true,
+      "seconds": 2.9464883339824155,
+      "cpu_seconds": 9.034345999999998,
+      "average_cpu_cores": 3.0661400881195258,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275816264,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 1,
+      "verified": true
+    },
+    {
+      "case": "sequential-2",
+      "flows": true,
+      "seconds": 3.2520045829587616,
+      "cpu_seconds": 9.268774,
+      "average_cpu_cores": 2.850172490091333,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275829794,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 1,
+      "verified": true
+    },
+    {
+      "case": "sequential-4",
+      "flows": true,
+      "seconds": 2.231719332979992,
+      "cpu_seconds": 8.731804000000004,
+      "average_cpu_cores": 3.912590562335863,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275857165,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.13425099999999998,
+        "compute_seconds": 0.8930339999999999,
+        "output_seconds": 1.6925420000000002
+      },
+      "binary": "optimized",
+      "repeat": 2,
+      "verified": true
+    },
+    {
+      "case": "sequential-2",
+      "flows": true,
+      "seconds": 2.858773082960397,
+      "cpu_seconds": 9.239550000000014,
+      "average_cpu_cores": 3.231998389474136,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275829794,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 2,
+      "verified": true
+    },
+    {
+      "case": "single",
+      "flows": true,
+      "seconds": 1.6496088749845512,
+      "cpu_seconds": 8.696017,
+      "average_cpu_cores": 5.2715629334144065,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275816384,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.160931,
+        "compute_seconds": 0.935751,
+        "output_seconds": 1.504328
+      },
+      "binary": "optimized",
+      "repeat": 2,
+      "verified": true
+    },
+    {
+      "case": "sequential-2",
+      "flows": true,
+      "seconds": 1.7532550410251133,
+      "cpu_seconds": 8.597670000000004,
+      "average_cpu_cores": 4.9038330412973,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275830034,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.146639,
+        "compute_seconds": 0.819587,
+        "output_seconds": 1.4885549999999999
+      },
+      "binary": "optimized",
+      "repeat": 2,
+      "verified": true
+    },
+    {
+      "case": "parallel-4",
+      "flows": true,
+      "seconds": 2.021478666982148,
+      "cpu_seconds": 8.12331899999998,
+      "average_cpu_cores": 4.018503451301433,
+      "threads_per_process": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "output_bytes": 2275857165,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.150676,
+        "compute_seconds": 2.0085830000000002,
+        "output_seconds": 6.4671520000000005
+      },
+      "binary": "optimized",
+      "repeat": 2,
+      "verified": true
+    },
+    {
+      "case": "parallel-2",
+      "flows": true,
+      "seconds": 1.8619107920094393,
+      "cpu_seconds": 8.398163000000036,
+      "average_cpu_cores": 4.5105077192965,
+      "threads_per_process": [
+        4,
+        4
+      ],
+      "output_bytes": 2275830034,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.13878000000000001,
+        "compute_seconds": 1.19718,
+        "output_seconds": 3.249188
+      },
+      "binary": "optimized",
+      "repeat": 2,
+      "verified": true
+    },
+    {
+      "case": "sequential-4",
+      "flows": true,
+      "seconds": 3.0262342909700237,
+      "cpu_seconds": 8.929005999999994,
+      "average_cpu_cores": 2.950533614215939,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275856685,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 2,
+      "verified": true
+    },
+    {
+      "case": "parallel-2",
+      "flows": true,
+      "seconds": 3.0849174589966424,
+      "cpu_seconds": 8.789240000000014,
+      "average_cpu_cores": 2.8491005405566607,
+      "threads_per_process": [
+        4,
+        4
+      ],
+      "output_bytes": 2275829794,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 2,
+      "verified": true
+    },
+    {
+      "case": "parallel-4",
+      "flows": true,
+      "seconds": 2.3904445419902913,
+      "cpu_seconds": 8.45743999999997,
+      "average_cpu_cores": 3.5380197496480217,
+      "threads_per_process": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "output_bytes": 2275856685,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 2,
+      "verified": true
+    },
+    {
+      "case": "single",
+      "flows": true,
+      "seconds": 3.088796124968212,
+      "cpu_seconds": 9.023982000000007,
+      "average_cpu_cores": 2.9215207591899177,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275816264,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 2,
+      "verified": true
+    },
+    {
+      "case": "parallel-4",
+      "flows": true,
+      "seconds": 2.747657582978718,
+      "cpu_seconds": 9.639883000000026,
+      "average_cpu_cores": 3.5084004133984887,
+      "threads_per_process": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "output_bytes": 2275856685,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 3,
+      "verified": true
+    },
+    {
+      "case": "single",
+      "flows": true,
+      "seconds": 2.490896583010908,
+      "cpu_seconds": 8.763466999999999,
+      "average_cpu_cores": 3.5181978488271994,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275816384,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.161995,
+        "compute_seconds": 0.757791,
+        "output_seconds": 2.349827
+      },
+      "binary": "optimized",
+      "repeat": 3,
+      "verified": true
+    },
+    {
+      "case": "single",
+      "flows": true,
+      "seconds": 3.055343875021208,
+      "cpu_seconds": 8.764116999999999,
+      "average_cpu_cores": 2.8684551914599674,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275816264,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 3,
+      "verified": true
+    },
+    {
+      "case": "parallel-2",
+      "flows": true,
+      "seconds": 2.5198162909946404,
+      "cpu_seconds": 8.614847999999995,
+      "average_cpu_cores": 3.4188397109693573,
+      "threads_per_process": [
+        4,
+        4
+      ],
+      "output_bytes": 2275829794,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 3,
+      "verified": true
+    },
+    {
+      "case": "parallel-4",
+      "flows": true,
+      "seconds": 2.0936045830021612,
+      "cpu_seconds": 8.064190000000007,
+      "average_cpu_cores": 3.8518209529500647,
+      "threads_per_process": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "output_bytes": 2275857165,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.130484,
+        "compute_seconds": 1.760073,
+        "output_seconds": 6.111542
+      },
+      "binary": "optimized",
+      "repeat": 3,
+      "verified": true
+    },
+    {
+      "case": "sequential-4",
+      "flows": true,
+      "seconds": 3.2420264999964274,
+      "cpu_seconds": 8.960715999999987,
+      "average_cpu_cores": 2.7639243541068717,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275856685,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 3,
+      "verified": true
+    },
+    {
+      "case": "parallel-2",
+      "flows": true,
+      "seconds": 2.2014073340105824,
+      "cpu_seconds": 7.839772999999994,
+      "average_cpu_cores": 3.5612550566538212,
+      "threads_per_process": [
+        4,
+        4
+      ],
+      "output_bytes": 2275830034,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.13957999999999998,
+        "compute_seconds": 1.215104,
+        "output_seconds": 3.974882
+      },
+      "binary": "optimized",
+      "repeat": 3,
+      "verified": true
+    },
+    {
+      "case": "sequential-2",
+      "flows": true,
+      "seconds": 3.551715375040658,
+      "cpu_seconds": 8.914615999999992,
+      "average_cpu_cores": 2.5099466197788844,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275829794,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 3,
+      "verified": true
+    },
+    {
+      "case": "sequential-4",
+      "flows": true,
+      "seconds": 2.756434166978579,
+      "cpu_seconds": 8.144746999999988,
+      "average_cpu_cores": 2.9548128148940056,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275857165,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.139882,
+        "compute_seconds": 0.642678,
+        "output_seconds": 2.242945
+      },
+      "binary": "optimized",
+      "repeat": 3,
+      "verified": true
+    },
+    {
+      "case": "sequential-2",
+      "flows": true,
+      "seconds": 2.5611691669910215,
+      "cpu_seconds": 8.166420000000016,
+      "average_cpu_cores": 3.188551582320624,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275830034,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.15389199999999997,
+        "compute_seconds": 0.7826390000000001,
+        "output_seconds": 2.257626
+      },
+      "binary": "optimized",
+      "repeat": 3,
+      "verified": true
+    },
+    {
+      "case": "sequential-2",
+      "flows": true,
+      "seconds": 3.449146208993625,
+      "cpu_seconds": 8.882400000000025,
+      "average_cpu_cores": 2.575246006341868,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275829794,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 4,
+      "verified": true
+    },
+    {
+      "case": "sequential-4",
+      "flows": true,
+      "seconds": 3.237835042004008,
+      "cpu_seconds": 8.719603000000035,
+      "average_cpu_cores": 2.6930349714799466,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275856685,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 4,
+      "verified": true
+    },
+    {
+      "case": "single",
+      "flows": true,
+      "seconds": 3.114498790993821,
+      "cpu_seconds": 8.953875999999944,
+      "average_cpu_cores": 2.8749010999432136,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275816384,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.221873,
+        "compute_seconds": 1.029788,
+        "output_seconds": 2.938868
+      },
+      "binary": "optimized",
+      "repeat": 4,
+      "verified": true
+    },
+    {
+      "case": "parallel-4",
+      "flows": true,
+      "seconds": 2.1245668749907054,
+      "cpu_seconds": 7.9353900000000195,
+      "average_cpu_cores": 3.735062470102164,
+      "threads_per_process": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "output_bytes": 2275857165,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.131804,
+        "compute_seconds": 1.9858529999999999,
+        "output_seconds": 7.0248099999999996
+      },
+      "binary": "optimized",
+      "repeat": 4,
+      "verified": true
+    },
+    {
+      "case": "sequential-4",
+      "flows": true,
+      "seconds": 2.833897167001851,
+      "cpu_seconds": 9.215099999999964,
+      "average_cpu_cores": 3.2517411384228767,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275857165,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.194413,
+        "compute_seconds": 0.9594090000000001,
+        "output_seconds": 2.1884580000000002
+      },
+      "binary": "optimized",
+      "repeat": 4,
+      "verified": true
+    },
+    {
+      "case": "single",
+      "flows": true,
+      "seconds": 3.6162413750425912,
+      "cpu_seconds": 9.172161999999986,
+      "average_cpu_cores": 2.5363799173643264,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275816264,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 4,
+      "verified": true
+    },
+    {
+      "case": "parallel-2",
+      "flows": true,
+      "seconds": 4.026592290960252,
+      "cpu_seconds": 8.205369000000061,
+      "average_cpu_cores": 2.0377948416633123,
+      "threads_per_process": [
+        4,
+        4
+      ],
+      "output_bytes": 2275829794,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 4,
+      "verified": true
+    },
+    {
+      "case": "parallel-2",
+      "flows": true,
+      "seconds": 2.51565512502566,
+      "cpu_seconds": 8.155940999999999,
+      "average_cpu_cores": 3.242074368169527,
+      "threads_per_process": [
+        4,
+        4
+      ],
+      "output_bytes": 2275830034,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.14817,
+        "compute_seconds": 1.0996299999999999,
+        "output_seconds": 4.598943
+      },
+      "binary": "optimized",
+      "repeat": 4,
+      "verified": true
+    },
+    {
+      "case": "sequential-2",
+      "flows": true,
+      "seconds": 2.354703666002024,
+      "cpu_seconds": 8.55719699999998,
+      "average_cpu_cores": 3.6340865831873326,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275830034,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.141735,
+        "compute_seconds": 0.82717,
+        "output_seconds": 2.0824939999999996
+      },
+      "binary": "optimized",
+      "repeat": 4,
+      "verified": true
+    },
+    {
+      "case": "parallel-4",
+      "flows": true,
+      "seconds": 2.4834793329937384,
+      "cpu_seconds": 8.201744000000005,
+      "average_cpu_cores": 3.3025215434803394,
+      "threads_per_process": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "output_bytes": 2275856685,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 4,
+      "verified": true
+    },
+    {
+      "case": "sequential-4",
+      "flows": true,
+      "seconds": 4.612673709052615,
+      "cpu_seconds": 9.066017999999978,
+      "average_cpu_cores": 1.965458337581399,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275856685,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 5,
+      "verified": true
+    },
+    {
+      "case": "parallel-2",
+      "flows": true,
+      "seconds": 2.9408935419633053,
+      "cpu_seconds": 7.615653999999985,
+      "average_cpu_cores": 2.5895714657239397,
+      "threads_per_process": [
+        4,
+        4
+      ],
+      "output_bytes": 2275830034,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.199882,
+        "compute_seconds": 1.518696,
+        "output_seconds": 5.358948
+      },
+      "binary": "optimized",
+      "repeat": 5,
+      "verified": true
+    },
+    {
+      "case": "parallel-2",
+      "flows": true,
+      "seconds": 3.3731724160024896,
+      "cpu_seconds": 8.544762999999968,
+      "average_cpu_cores": 2.5331533483029824,
+      "threads_per_process": [
+        4,
+        4
+      ],
+      "output_bytes": 2275829794,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 5,
+      "verified": true
+    },
+    {
+      "case": "single",
+      "flows": true,
+      "seconds": 3.171925792004913,
+      "cpu_seconds": 8.248793000000042,
+      "average_cpu_cores": 2.6005630462073763,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275816384,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.166413,
+        "compute_seconds": 0.900933,
+        "output_seconds": 3.017826
+      },
+      "binary": "optimized",
+      "repeat": 5,
+      "verified": true
+    },
+    {
+      "case": "parallel-4",
+      "flows": true,
+      "seconds": 2.4594595420057885,
+      "cpu_seconds": 7.680683000000002,
+      "average_cpu_cores": 3.1229149611203177,
+      "threads_per_process": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "output_bytes": 2275857165,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.15531,
+        "compute_seconds": 2.0352040000000002,
+        "output_seconds": 7.9898620000000005
+      },
+      "binary": "optimized",
+      "repeat": 5,
+      "verified": true
+    },
+    {
+      "case": "sequential-4",
+      "flows": true,
+      "seconds": 2.852727333025541,
+      "cpu_seconds": 8.605043000000038,
+      "average_cpu_cores": 3.016426736751498,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275857165,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.15853799999999998,
+        "compute_seconds": 0.69903,
+        "output_seconds": 2.323443
+      },
+      "binary": "optimized",
+      "repeat": 5,
+      "verified": true
+    },
+    {
+      "case": "parallel-4",
+      "flows": true,
+      "seconds": 3.1520888750092126,
+      "cpu_seconds": 8.28745,
+      "average_cpu_cores": 2.6291929982385978,
+      "threads_per_process": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "output_bytes": 2275856685,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 5,
+      "verified": true
+    },
+    {
+      "case": "single",
+      "flows": true,
+      "seconds": 5.1293353329529054,
+      "cpu_seconds": 9.22968600000003,
+      "average_cpu_cores": 1.799392202086073,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275816264,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 5,
+      "verified": true
+    },
+    {
+      "case": "sequential-2",
+      "flows": true,
+      "seconds": 2.56479708297411,
+      "cpu_seconds": 8.574671999999971,
+      "average_cpu_cores": 3.343216528481418,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275830034,
+      "pipeline_stage_seconds_sum": {
+        "read_seconds": 0.166225,
+        "compute_seconds": 1.077483,
+        "output_seconds": 2.142933
+      },
+      "binary": "optimized",
+      "repeat": 5,
+      "verified": true
+    },
+    {
+      "case": "sequential-2",
+      "flows": true,
+      "seconds": 3.6234384159906767,
+      "cpu_seconds": 9.164078999999958,
+      "average_cpu_cores": 2.529111288205633,
+      "threads_per_process": [
+        8
+      ],
+      "output_bytes": 2275829794,
+      "pipeline_stage_seconds_sum": {},
+      "binary": "baseline",
+      "repeat": 5,
+      "verified": true
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "single": {
+        "median_seconds": 3.088796124968212,
+        "min_seconds": 2.9464883339824155,
+        "max_seconds": 5.1293353329529054,
+        "median_cpu_cores": 2.8684551914599674
+      },
+      "sequential-2": {
+        "median_seconds": 3.449146208993625,
+        "min_seconds": 2.858773082960397,
+        "max_seconds": 3.6234384159906767,
+        "median_cpu_cores": 2.575246006341868
+      },
+      "parallel-2": {
+        "median_seconds": 3.0849174589966424,
+        "min_seconds": 2.5198162909946404,
+        "max_seconds": 4.026592290960252,
+        "median_cpu_cores": 2.8491005405566607
+      },
+      "sequential-4": {
+        "median_seconds": 3.2420264999964274,
+        "min_seconds": 3.0262342909700237,
+        "max_seconds": 4.612673709052615,
+        "median_cpu_cores": 2.752672821348414
+      },
+      "parallel-4": {
+        "median_seconds": 2.4834793329937384,
+        "min_seconds": 2.3132029590196908,
+        "max_seconds": 3.1520888750092126,
+        "median_cpu_cores": 3.5084004133984887
+      }
+    },
+    "optimized": {
+      "single": {
+        "median_seconds": 2.490896583010908,
+        "min_seconds": 1.6496088749845512,
+        "max_seconds": 3.171925792004913,
+        "median_cpu_cores": 3.5181978488271994
+      },
+      "sequential-2": {
+        "median_seconds": 2.354703666002024,
+        "min_seconds": 1.7532550410251133,
+        "max_seconds": 2.56479708297411,
+        "median_cpu_cores": 3.6340865831873326
+      },
+      "parallel-2": {
+        "median_seconds": 2.2687519579776563,
+        "min_seconds": 1.8619107920094393,
+        "max_seconds": 2.9408935419633053,
+        "median_cpu_cores": 3.4954111982646703
+      },
+      "sequential-4": {
+        "median_seconds": 2.756434166978579,
+        "min_seconds": 2.138942625024356,
+        "max_seconds": 2.852727333025541,
+        "median_cpu_cores": 3.2517411384228767
+      },
+      "parallel-4": {
+        "median_seconds": 2.0936045830021612,
+        "min_seconds": 1.887235083966516,
+        "max_seconds": 2.4594595420057885,
+        "median_cpu_cores": 3.8518209529500647
+      }
+    }
+  },
+  "power_settings": "Battery Power:\n Sleep On Power Button 1\n lowpowermode         0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         5\n womp                 0\n networkoversleep     0\n sleep                1\n lessbright           1\n tcpkeepalive         1\n disksleep            10\nAC Power:\n Sleep On Power Button 1\n lowpowermode         0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         60\n womp                 0\n networkoversleep     0\n sleep                1\n tcpkeepalive         1\n disksleep            10\n",
+  "baseline_commit": "7b5efad02f377299fa0e06c750edc3a9f9f6199f",
+  "input_sha256": "1eb6341f00308f49cbc66b9afa15f9a0a72e6a5de33efffbd27573acc81b6578"
+}
