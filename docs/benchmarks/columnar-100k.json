@@ -1,0 +1,311 @@
+{
+  "deals": 100000,
+  "threads": 8,
+  "repeats": 3,
+  "platform": "macOS-15.6-arm64-arm-64bit-Mach-O",
+  "binary_sha256": "c57c36d0c6c401712744652cb76d7e96def4029466f43bb0215722a7a3fbe0d5",
+  "commit": "b7e08857b283984256aa3fc82ada89b8f42e00ca",
+  "input_samples": [
+    {
+      "case": "arrow",
+      "seconds": 0.47583037498407066,
+      "cpu_seconds": 2.636393,
+      "average_cpu_cores": 5.540615182644148,
+      "verified": true,
+      "repeat": 1
+    },
+    {
+      "case": "parquet",
+      "seconds": 0.5623885410022922,
+      "cpu_seconds": 2.717589000000001,
+      "average_cpu_cores": 4.832226835839681,
+      "verified": true,
+      "repeat": 1
+    },
+    {
+      "case": "stream",
+      "seconds": 0.45879737503128126,
+      "cpu_seconds": 2.6273779999999984,
+      "average_cpu_cores": 5.726663104427878,
+      "verified": true,
+      "repeat": 1
+    },
+    {
+      "case": "csv",
+      "seconds": 0.8694353750324808,
+      "cpu_seconds": 2.8494279999999996,
+      "average_cpu_cores": 3.277331566930491,
+      "verified": true,
+      "repeat": 1
+    },
+    {
+      "case": "arrow",
+      "seconds": 0.5434278749744408,
+      "cpu_seconds": 2.6182560000000006,
+      "average_cpu_cores": 4.818037720503656,
+      "verified": true,
+      "repeat": 2
+    },
+    {
+      "case": "stream",
+      "seconds": 0.4956923330319114,
+      "cpu_seconds": 2.6038139999999963,
+      "average_cpu_cores": 5.252883344137521,
+      "verified": true,
+      "repeat": 2
+    },
+    {
+      "case": "parquet",
+      "seconds": 0.6042509169783443,
+      "cpu_seconds": 2.760837000000002,
+      "average_cpu_cores": 4.569024096489617,
+      "verified": true,
+      "repeat": 2
+    },
+    {
+      "case": "csv",
+      "seconds": 0.73583174997475,
+      "cpu_seconds": 2.7805240000000033,
+      "average_cpu_cores": 3.7787496939285603,
+      "verified": true,
+      "repeat": 2
+    },
+    {
+      "case": "parquet",
+      "seconds": 0.5916565419756807,
+      "cpu_seconds": 2.6567870000000013,
+      "average_cpu_cores": 4.490421066127931,
+      "verified": true,
+      "repeat": 3
+    },
+    {
+      "case": "csv",
+      "seconds": 0.7428192080114968,
+      "cpu_seconds": 2.8206810000000004,
+      "average_cpu_cores": 3.7972644885568765,
+      "verified": true,
+      "repeat": 3
+    },
+    {
+      "case": "arrow",
+      "seconds": 0.5205736249918118,
+      "cpu_seconds": 2.6786660000000033,
+      "average_cpu_cores": 5.14560452432091,
+      "verified": true,
+      "repeat": 3
+    },
+    {
+      "case": "stream",
+      "seconds": 0.4853809169726446,
+      "cpu_seconds": 2.5570299999999975,
+      "average_cpu_cores": 5.2680892688331795,
+      "verified": true,
+      "repeat": 3
+    }
+  ],
+  "output_samples": [
+    {
+      "case": "parquet-snappy",
+      "seconds": 1.7756655830307864,
+      "bytes": 300969667,
+      "cpu_seconds": 5.654770000000006,
+      "average_cpu_cores": 3.184591768878118,
+      "verified": true,
+      "repeat": 1
+    },
+    {
+      "case": "arrow-ipc",
+      "seconds": 1.0483268329990096,
+      "bytes": 1211555274,
+      "cpu_seconds": 3.6927129999999906,
+      "average_cpu_cores": 3.5224825729548783,
+      "verified": true,
+      "repeat": 1
+    },
+    {
+      "case": "parquet-none",
+      "seconds": 1.789199249993544,
+      "bytes": 393571601,
+      "cpu_seconds": 5.731117000000012,
+      "average_cpu_cores": 3.203174269171358,
+      "verified": true,
+      "repeat": 1
+    },
+    {
+      "case": "parquet-zstd",
+      "seconds": 1.8559515840024687,
+      "bytes": 271736333,
+      "cpu_seconds": 6.236930000000001,
+      "average_cpu_cores": 3.3605025334495497,
+      "verified": true,
+      "repeat": 1
+    },
+    {
+      "case": "csv",
+      "seconds": 1.6335445829899982,
+      "bytes": 2265182407,
+      "cpu_seconds": 8.62840100000001,
+      "average_cpu_cores": 5.28201133280783,
+      "verified": true,
+      "repeat": 1
+    },
+    {
+      "case": "parquet-both",
+      "seconds": 1.7450091249775141,
+      "bytes": 271736333,
+      "cpu_seconds": 6.092287999999996,
+      "average_cpu_cores": 3.4912642649238297,
+      "verified": true,
+      "repeat": 1
+    },
+    {
+      "case": "parquet-both",
+      "seconds": 1.841552291996777,
+      "bytes": 271736333,
+      "cpu_seconds": 6.219065999999998,
+      "average_cpu_cores": 3.377078145989939,
+      "verified": true,
+      "repeat": 2
+    },
+    {
+      "case": "parquet-zstd",
+      "seconds": 1.977364500053227,
+      "bytes": 271736333,
+      "cpu_seconds": 6.429042999999993,
+      "average_cpu_cores": 3.251319116848176,
+      "verified": true,
+      "repeat": 2
+    },
+    {
+      "case": "parquet-snappy",
+      "seconds": 1.6221822500228882,
+      "bytes": 300969667,
+      "cpu_seconds": 5.5617420000000095,
+      "average_cpu_cores": 3.428555576860452,
+      "verified": true,
+      "repeat": 2
+    },
+    {
+      "case": "arrow-ipc",
+      "seconds": 1.0234334170236252,
+      "bytes": 1211555274,
+      "cpu_seconds": 3.6726479999999952,
+      "average_cpu_cores": 3.5885558736990264,
+      "verified": true,
+      "repeat": 2
+    },
+    {
+      "case": "parquet-none",
+      "seconds": 1.5709315830026753,
+      "bytes": 393571601,
+      "cpu_seconds": 5.405512999999999,
+      "average_cpu_cores": 3.4409601656030833,
+      "verified": true,
+      "repeat": 2
+    },
+    {
+      "case": "csv",
+      "seconds": 1.7363396249711514,
+      "bytes": 2265182407,
+      "cpu_seconds": 8.25157200000001,
+      "average_cpu_cores": 4.752279957981784,
+      "verified": true,
+      "repeat": 2
+    },
+    {
+      "case": "parquet-none",
+      "seconds": 1.7054999999818392,
+      "bytes": 393571601,
+      "cpu_seconds": 5.413310999999965,
+      "average_cpu_cores": 3.174031662302907,
+      "verified": true,
+      "repeat": 3
+    },
+    {
+      "case": "arrow-ipc",
+      "seconds": 1.0697656249976717,
+      "bytes": 1211555274,
+      "cpu_seconds": 3.590422999999987,
+      "average_cpu_cores": 3.356270678456135,
+      "verified": true,
+      "repeat": 3
+    },
+    {
+      "case": "parquet-both",
+      "seconds": 1.6385499999742024,
+      "bytes": 271736333,
+      "cpu_seconds": 5.963505000000026,
+      "average_cpu_cores": 3.639501388480008,
+      "verified": true,
+      "repeat": 3
+    },
+    {
+      "case": "csv",
+      "seconds": 1.7119731249986216,
+      "bytes": 2265182407,
+      "cpu_seconds": 8.65139499999998,
+      "average_cpu_cores": 5.053464259263383,
+      "verified": true,
+      "repeat": 3
+    },
+    {
+      "case": "parquet-zstd",
+      "seconds": 1.9784126249724068,
+      "bytes": 271736333,
+      "cpu_seconds": 6.568708999999984,
+      "average_cpu_cores": 3.3201916107321643,
+      "verified": true,
+      "repeat": 3
+    },
+    {
+      "case": "parquet-snappy",
+      "seconds": 1.7481094170361757,
+      "bytes": 300969667,
+      "cpu_seconds": 5.802174000000008,
+      "average_cpu_cores": 3.3191137485188302,
+      "verified": true,
+      "repeat": 3
+    }
+  ],
+  "power_settings": "Battery Power:\n Sleep On Power Button 1\n lowpowermode         0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         5\n womp                 0\n networkoversleep     0\n sleep                1\n lessbright           1\n tcpkeepalive         1\n disksleep            10\nAC Power:\n Sleep On Power Button 1\n lowpowermode         0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         60\n womp                 0\n networkoversleep     0\n sleep                1\n tcpkeepalive         1\n disksleep            10\n",
+  "input_sha256": "1eb6341f00308f49cbc66b9afa15f9a0a72e6a5de33efffbd27573acc81b6578",
+  "reference_reports": {
+    "hashes": {
+      "deal_summary.csv": "0b386d960729dd539b45a8310299784b994b47d3e27531ca8e6270ab5b1543ea",
+      "buckets.csv": "19e855e4963b7bba1e89cd82a0327e6fd275582a85117e6daba37b434bb25045",
+      "errors.csv": "d3911d966fdef28ab6a76e4f1ff9f89d8adc0ecf72ddee77d8809ccc278f4ee6"
+    },
+    "counts": {
+      "deals_ok": 100000,
+      "deals_failed": 0,
+      "flows": 32739150
+    }
+  },
+  "typed_column_hashes": {
+    "rows": 32739150,
+    "columns": {
+      "instrument_id": "735cc1103104b1c73d853ca726db1124c00a8ccd19a759e7c3e09cd6afa642ce",
+      "payment_date": "dc76bd4bfcb47f8984b0516c37d73d25851ca7f56e2961a2b0c46bd4f373d18e",
+      "cash_flow_type": "5b14d90924dbfdba066c5d364ef506508bf768725a60e055c11186c36ba3fbec",
+      "amount": "6859a35170043232c454e36c1aa6bc94796881642a772506e7504afc0de6cb64",
+      "rate_used": "507e9e9f5d62d393eac32081f9550227e152046cc33041965d5e5a5ecaa7642d",
+      "year_fraction": "efbb13829cca77be1df92a0ece5876b85a1fcfc0e0f073bd26d228e447dbd1da"
+    }
+  },
+  "medians": {
+    "input_samples": {
+      "arrow": 0.5205736249918118,
+      "parquet": 0.5916565419756807,
+      "stream": 0.4853809169726446,
+      "csv": 0.7428192080114968
+    },
+    "output_samples": {
+      "parquet-snappy": 1.7481094170361757,
+      "arrow-ipc": 1.0483268329990096,
+      "parquet-none": 1.7054999999818392,
+      "parquet-zstd": 1.977364500053227,
+      "csv": 1.7119731249986216,
+      "parquet-both": 1.7450091249775141
+    }
+  }
+}
