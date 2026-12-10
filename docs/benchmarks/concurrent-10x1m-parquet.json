@@ -1,0 +1,899 @@
+{
+  "status": "complete",
+  "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+  "input_sha256": "eef095586d5408558243f54a2c35c0721851d27d8a9582aefcb00f4d9c37519f",
+  "binary_sha256": "c57c36d0c6c401712744652cb76d7e96def4029466f43bb0215722a7a3fbe0d5",
+  "commit": "d38b91cd400003578b6e1fdd71e59fce3b994777",
+  "jobs": 10,
+  "deals_per_job": 1000000,
+  "threads_per_job": 8,
+  "logical_cpus": 8,
+  "ram_bytes": 17179869184,
+  "power_settings": "Battery Power:\n Sleep On Power Button 1\n lowpowermode         0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         5\n womp                 0\n networkoversleep     0\n sleep                1\n lessbright           1\n tcpkeepalive         1\n disksleep            10\nAC Power:\n Sleep On Power Button 1\n lowpowermode         0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         60\n womp                 0\n networkoversleep     0\n sleep                1\n tcpkeepalive         1\n disksleep            10",
+  "platform": "macOS-15.6-arm64-arm-64bit-Mach-O",
+  "min_free_gib_guard": 1,
+  "aggregate_rss_gib_guard": 11,
+  "samples": [
+    {
+      "job": 1,
+      "seconds": 161.417355166981,
+      "cpu_seconds": 84.536958,
+      "max_rss_bytes": 851640320,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 157.209,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.802405,
+          "compute_seconds": 50.142064,
+          "output_seconds": 154.707243
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5237166592932294,
+      "verified": true
+    },
+    {
+      "job": 2,
+      "seconds": 161.9541006250074,
+      "cpu_seconds": 83.43791399999999,
+      "max_rss_bytes": 642875392,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 156.749,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.050737,
+          "compute_seconds": 50.96233,
+          "output_seconds": 154.505844
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5151948217303508,
+      "verified": true
+    },
+    {
+      "job": 3,
+      "seconds": 162.47642741701566,
+      "cpu_seconds": 83.732723,
+      "max_rss_bytes": 641908736,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 156.896,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.956817,
+          "compute_seconds": 53.435864,
+          "output_seconds": 154.777493
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5153530535545916,
+      "parquet_sha256": "6703d693a75f1984c794b2ce83f1d8a11808537fa669a4f1b17ed5a9f6431db8",
+      "verified": true
+    },
+    {
+      "job": 4,
+      "seconds": 152.51423812500434,
+      "cpu_seconds": 83.507107,
+      "max_rss_bytes": 702840832,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 152.469,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.722718,
+          "compute_seconds": 51.635328,
+          "output_seconds": 150.634893
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5475364662776965,
+      "verified": true
+    },
+    {
+      "job": 5,
+      "seconds": 157.08468949998496,
+      "cpu_seconds": 84.27628899999999,
+      "max_rss_bytes": 675430400,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 155.879,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.746367,
+          "compute_seconds": 48.796594,
+          "output_seconds": 153.664492
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5365022477254733,
+      "verified": true
+    },
+    {
+      "job": 6,
+      "seconds": 157.80627095897216,
+      "cpu_seconds": 84.142524,
+      "max_rss_bytes": 598114304,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 156.878,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.182106,
+          "compute_seconds": 54.639612,
+          "output_seconds": 154.160527
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5332013961718676,
+      "verified": true
+    },
+    {
+      "job": 7,
+      "seconds": 158.58284604200162,
+      "cpu_seconds": 84.246663,
+      "max_rss_bytes": 642875392,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 156.748,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 5.084415,
+          "compute_seconds": 51.22089,
+          "output_seconds": 154.378867
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5312470112794341,
+      "verified": true
+    },
+    {
+      "job": 8,
+      "seconds": 159.3302843340207,
+      "cpu_seconds": 83.890985,
+      "max_rss_bytes": 643448832,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 156.219,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.705277,
+          "compute_seconds": 50.795806,
+          "output_seconds": 153.740866
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5265225336831169,
+      "verified": true
+    },
+    {
+      "job": 9,
+      "seconds": 160.09831345803104,
+      "cpu_seconds": 84.09449899999998,
+      "max_rss_bytes": 649003008,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 156.88,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.709499,
+          "compute_seconds": 53.445109,
+          "output_seconds": 154.354292
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5252678631248975,
+      "verified": true
+    },
+    {
+      "job": 10,
+      "seconds": 160.82621170801576,
+      "cpu_seconds": 84.113877,
+      "max_rss_bytes": 853934080,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 157.066,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.588167,
+          "compute_seconds": 51.802518,
+          "output_seconds": 154.540444
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5230109949534282,
+      "verified": true
+    }
+  ],
+  "control_monitor": {
+    "peak_combined_rss_bytes": 1092304896,
+    "minimum_free_bytes": 27302481920,
+    "swap_start_mib": 2442.56,
+    "seconds": 17.328056832950097,
+    "swap_end_mib": 2442.56
+  },
+  "progress": [
+    {
+      "phase": "control",
+      "job": 1,
+      "seconds": 17.32789945800323,
+      "cpu_seconds": 61.526369,
+      "max_rss_bytes": 1119436800,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 17.254,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 1.643518,
+          "compute_seconds": 6.254325,
+          "output_seconds": 16.8876
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 3.5507113340032017
+    },
+    {
+      "phase": "parallel",
+      "job": 4,
+      "seconds": 152.51423812500434,
+      "cpu_seconds": 83.507107,
+      "max_rss_bytes": 702840832,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 152.469,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.722718,
+          "compute_seconds": 51.635328,
+          "output_seconds": 150.634893
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5475364662776965
+    },
+    {
+      "phase": "parallel",
+      "job": 5,
+      "seconds": 157.08468949998496,
+      "cpu_seconds": 84.27628899999999,
+      "max_rss_bytes": 675430400,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 155.879,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.746367,
+          "compute_seconds": 48.796594,
+          "output_seconds": 153.664492
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5365022477254733
+    },
+    {
+      "phase": "parallel",
+      "job": 6,
+      "seconds": 157.80627095897216,
+      "cpu_seconds": 84.142524,
+      "max_rss_bytes": 598114304,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 156.878,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.182106,
+          "compute_seconds": 54.639612,
+          "output_seconds": 154.160527
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5332013961718676
+    },
+    {
+      "phase": "parallel",
+      "job": 7,
+      "seconds": 158.58284604200162,
+      "cpu_seconds": 84.246663,
+      "max_rss_bytes": 642875392,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 156.748,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 5.084415,
+          "compute_seconds": 51.22089,
+          "output_seconds": 154.378867
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5312470112794341
+    },
+    {
+      "phase": "parallel",
+      "job": 8,
+      "seconds": 159.3302843340207,
+      "cpu_seconds": 83.890985,
+      "max_rss_bytes": 643448832,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 156.219,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.705277,
+          "compute_seconds": 50.795806,
+          "output_seconds": 153.740866
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5265225336831169
+    },
+    {
+      "phase": "parallel",
+      "job": 9,
+      "seconds": 160.09831345803104,
+      "cpu_seconds": 84.09449899999998,
+      "max_rss_bytes": 649003008,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 156.88,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.709499,
+          "compute_seconds": 53.445109,
+          "output_seconds": 154.354292
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5252678631248975
+    },
+    {
+      "phase": "parallel",
+      "job": 10,
+      "seconds": 160.82621170801576,
+      "cpu_seconds": 84.113877,
+      "max_rss_bytes": 853934080,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 157.066,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.588167,
+          "compute_seconds": 51.802518,
+          "output_seconds": 154.540444
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5230109949534282
+    },
+    {
+      "phase": "parallel",
+      "job": 1,
+      "seconds": 161.417355166981,
+      "cpu_seconds": 84.536958,
+      "max_rss_bytes": 851640320,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 157.209,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.802405,
+          "compute_seconds": 50.142064,
+          "output_seconds": 154.707243
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5237166592932294
+    },
+    {
+      "phase": "parallel",
+      "job": 2,
+      "seconds": 161.9541006250074,
+      "cpu_seconds": 83.43791399999999,
+      "max_rss_bytes": 642875392,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 156.749,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.050737,
+          "compute_seconds": 50.96233,
+          "output_seconds": 154.505844
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5151948217303508
+    },
+    {
+      "phase": "parallel",
+      "job": 3,
+      "seconds": 162.47642741701566,
+      "cpu_seconds": 83.732723,
+      "max_rss_bytes": 641908736,
+      "parquet_bytes": 2714809794,
+      "manifest": {
+        "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+        "mode": "BASE",
+        "calculation_policy": "BASE",
+        "threads": 8,
+        "deals_ok": 1000000,
+        "deals_failed": 0,
+        "flows": 326848929,
+        "seconds": 156.896,
+        "policy": {
+          "force_act365": false,
+          "close_residual": true,
+          "first_period_from_prev_pay": true,
+          "include_payment_on_report": false,
+          "float_rate_is_spread": true
+        },
+        "pipeline": {
+          "batch_size": 16384,
+          "read_seconds": 4.956817,
+          "compute_seconds": 53.435864,
+          "output_seconds": 154.777493
+        },
+        "input_format": "csv",
+        "flows_format": "parquet",
+        "parquet_compression": "zstd",
+        "prepayment": {
+          "enabled": false
+        }
+      },
+      "average_cpu_cores": 0.5153530535545916
+    }
+  ],
+  "control": {
+    "job": 1,
+    "seconds": 17.32789945800323,
+    "cpu_seconds": 61.526369,
+    "max_rss_bytes": 1119436800,
+    "parquet_bytes": 2714809794,
+    "manifest": {
+      "input": "/Users/pavel/Documents/GitHub/EconimicCapitalCalculator/out/synthetic_1m/deals.csv",
+      "mode": "BASE",
+      "calculation_policy": "BASE",
+      "threads": 8,
+      "deals_ok": 1000000,
+      "deals_failed": 0,
+      "flows": 326848929,
+      "seconds": 17.254,
+      "policy": {
+        "force_act365": false,
+        "close_residual": true,
+        "first_period_from_prev_pay": true,
+        "include_payment_on_report": false,
+        "float_rate_is_spread": true
+      },
+      "pipeline": {
+        "batch_size": 16384,
+        "read_seconds": 1.643518,
+        "compute_seconds": 6.254325,
+        "output_seconds": 16.8876
+      },
+      "input_format": "csv",
+      "flows_format": "parquet",
+      "parquet_compression": "zstd",
+      "prepayment": {
+        "enabled": false
+      }
+    },
+    "average_cpu_cores": 3.5507113340032017,
+    "monitor": {
+      "peak_combined_rss_bytes": 1092304896,
+      "minimum_free_bytes": 27302481920,
+      "swap_start_mib": 2442.56,
+      "seconds": 17.328056832950097,
+      "swap_end_mib": 2442.56
+    },
+    "report_sha256": {
+      "deal_summary.csv": "edb06b7fa654a228bcd360924ccb59ee11afe2ae6a4e04a48707792965638f23",
+      "buckets.csv": "29a510e940742ac2fafbd30c5b39c886c09993344eb2bd61319b0f1373286680",
+      "errors.csv": "d3911d966fdef28ab6a76e4f1ff9f89d8adc0ecf72ddee77d8809ccc278f4ee6"
+    },
+    "footer_sha256": "8c208505c71f2110b3f622551bdd6169956147522c536b0d04cef87bc2216f05",
+    "parquet_sha256": "6703d693a75f1984c794b2ce83f1d8a11808537fa669a4f1b17ed5a9f6431db8"
+  },
+  "parallel_monitor": {
+    "peak_combined_rss_bytes": 4111106048,
+    "minimum_free_bytes": 1899741184,
+    "swap_start_mib": 2442.56,
+    "seconds": 162.4795528749819,
+    "swap_end_mib": 4677.06
+  },
+  "monitor": {
+    "peak_combined_rss_bytes": 4111106048,
+    "minimum_free_bytes": 1899741184,
+    "swap_start_mib": 2442.56,
+    "seconds": 162.4795528749819,
+    "swap_end_mib": 4677.06
+  },
+  "total_deals": 10000000,
+  "seconds": 162.4795528749819,
+  "deals_per_second": 61546.2058028581,
+  "cpu_seconds": 839.9795389999999,
+  "average_cpu_cores": 5.169755357748387,
+  "sequential_estimate_seconds": 173.2789945800323,
+  "speedup_over_sequential_estimate": 1.0664664661735002,
+  "verification": "All report SHA256 and complete footer/statistics checked; last-finishing Parquet SHA256 checked against control. Other full Parquet bodies were removed after footer capture."
+}
